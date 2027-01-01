@@ -44,6 +44,7 @@ namespace FishPaper
                 var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
                 var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hwnd);
                 var appWindow = AppWindow.GetFromWindowId(windowId);
+                try { appWindow.Title = "FishPaper"; } catch { }
                 if (appWindow.Presenter is OverlappedPresenter presenter)
                 {
                     presenter.IsMinimizable = true;
