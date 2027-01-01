@@ -20,19 +20,8 @@ namespace FishPaper.Pages
                 SlideshowFolderText.Text = AppData.WallpaperFolderPath;
                 UpdateIntervalEnabledState();
 
-                // 屏幕参数卡：主显示器分辨率与比例
-                try
-                {
-                    var b = Microsoft.UI.Windowing.DisplayArea.Primary.OuterBounds;
-                    ScreenResText.Text = $"{b.Width} x {b.Height}";
-                    var g = Gcd(b.Width, b.Height);
-                    ScreenRatioText.Text = $"{b.Width / g}:{b.Height / g}";
-                }
-                catch
-                {
-                    ScreenResText.Text = "未知";
-                    ScreenRatioText.Text = "未知";
-                }
+                // 显示器屏幕区比例跟随用户主显示器实际比例
+                ApplyMonitorRatio();
                 // 切换时间与 Windows 系统设置同步：优先读取系统当前幻灯片间隔
                 int? systemSecs = null;
                 if (App.GetDesktopSlideshowOptions() is var opts && opts.HasValue)
@@ -83,6 +72,27 @@ namespace FishPaper.Pages
                 }
 
                 _ = LoadPreviewAsync();
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 显示器屏幕区高度按用户主显示器实际宽高比计算：
+        /// 屏区宽度取预览列可用宽度，高度 = 宽度 ÷ (屏幕宽/屏幕高)。
+        /// </summary>
+        private void ApplyMonitorRatio()
+        {
+            try
+            {
+                var b = Microsoft.UI.Windowing.DisplayArea.Primary.OuterBounds;
+                if (b.Width <= 0 || b.Height <= 0 || MonitorScreen == null) return;
+                double ratio = (double)b.Width / b.Height; // 例如 1.778 (16:9)
+                // 可用宽度 = 预览列宽 - 显示器边框(2*2) - 内边距(2*10)
+                double avail = Math.Max(200, (ColPreview.Width.IsAbsolute ? ColPreview.Width.Value : 360) - 24);
+                double screenH = Math.Max(100, Math.Round(avail / ratio));
+                MonitorScreen.Height = screenH;
+                // 整机高度 = 屏区 + 上下边框内边距 + 边框线
+                MonitorFrame.Height = screenH + 24;
             }
             catch { }
         }
@@ -158,7 +168,7 @@ namespace FishPaper.Pages
             try
             {
                 // 切换时间仅在幻灯片放映模式下可用
-                bool isSlideshow = PlaybackModeGroup != null && PlaybackModeGroup.SelectedIndex == 1;
+                bool isSlideshow = PlaybackModeCombo != null && PlaybackModeCombo.SelectedIndex == 1;
                 if (SlideshowIntervalCombo != null) SlideshowIntervalCombo.IsEnabled = isSlideshow;
             }
             catch { }
@@ -177,7 +187,7 @@ namespace FishPaper.Pages
                 if (FillModeCombo.SelectedItem is ComboBoxItem fci) fillMode = fci.Tag?.ToString() ?? "Fill";
                 bool lockScreen = LockScreenCheck?.IsOn == true;
 
-                bool isSlideshow = PlaybackModeGroup != null && PlaybackModeGroup.SelectedIndex == 1;
+                bool isSlideshow = PlaybackModeCombo != null && PlaybackModeCombo.SelectedIndex == 1;
 
                 if (!isSlideshow)
                 {
