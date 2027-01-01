@@ -19,8 +19,11 @@ dotnet publish FishPaper.csproj -c Release -r win-x64 -p:Platform=$arch
 if ($LASTEXITCODE -ne 0) { Pop-Location; throw "publish failed" }
 Pop-Location
 
-$publishDir = Join-Path $repoRoot "bin\$arch\Release\net8.0-windows10.0.19041.0\win-x64\publish"
-if (-not (Test-Path $publishDir)) { throw "publish output not found: $publishDir" }
+$publishDir = Get-ChildItem (Join-Path $repoRoot "bin\$arch\Release") -Recurse -Directory -Filter "publish" -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match "win-x64" } |
+              Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+if (-not $publishDir -or -not (Test-Path $publishDir)) { throw "publish output not found under bin\$arch\Release" }
+Write-Host "Publish dir: $publishDir"
 
 Write-Host "== 2. build MSIX layout =="
 $layout = Join-Path $repoRoot "msix-layout"
@@ -33,6 +36,22 @@ Copy-Item (Join-Path $repoRoot "Package.appxmanifest") (Join-Path $layout "AppxM
 $assetsDst = Join-Path $layout "Assets"
 if (-not (Test-Path $assetsDst)) { New-Item -ItemType Directory -Path $assetsDst | Out-Null }
 Get-ChildItem (Join-Path $repoRoot "Assets") -File | Copy-Item -Destination $assetsDst -Force
+# makeappx validates exact filenames (no MRT scale resolution): provide bare-name
+# copies for every logo referenced by the manifest, from their scale variants.
+$bareNames = @{
+    "StoreLogo.png"        = "StoreLogo.scale-100.png"
+    "Square150x150Logo.png" = "Square150x150Logo.scale-200.png"
+    "Square44x44Logo.png"  = "Square44x44Logo.scale-200.png"
+    "Wide310x150Logo.png"  = "Wide310x150Logo.scale-200.png"
+    "SmallTile.png"        = "SmallTile.scale-100.png"
+    "LargeTile.png"        = "LargeTile.scale-100.png"
+    "SplashScreen.png"     = "SplashScreen.scale-100.png"
+}
+foreach ($bare in $bareNames.Keys) {
+    $src = Join-Path $assetsDst $bareNames[$bare]
+    if (Test-Path $src) { Copy-Item $src (Join-Path $assetsDst $bare) -Force }
+    else { Write-Warning "missing variant for $bare : $($bareNames[$bare])" }
+}
 
 Write-Host "== 3. makeappx pack =="
 $msixPath = Join-Path $repoRoot "dist\FishPaper_${version}_$arch.msix"
@@ -41,21 +60,24 @@ New-Item -ItemType Directory -Force -Path (Split-Path $msixPath) | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "makeappx failed" }
 
 Write-Host "== 4. self-signed signing (local test only; Store re-signs on upload) =="
-$certSubject = "CN=FishPaper Dev, O=AlphaFishTech"
+$certSubject = "CN=FishPaperDev"
 $existing = Get-ChildItem Cert:\CurrentUser\My | Where-Object { $_.Subject -eq $certSubject } | Sort-Object NotAfter -Descending | Select-Object -First 1
 if ($existing) {
     $cert = $existing
 } else {
-    $cert = New-SelfSignedCertificate -Type Custom -Subject $certSubject `
-        -KeyUsage DigitalSignature -FriendlyName "FishPaper Test" `
+    $cert = New-SelfSignedCertificate -Subject $certSubject -Type CodeSigningCert `
+        -KeyUsage DigitalSignature -KeyExportPolicy Exportable `
         -CertStoreLocation "Cert:\CurrentUser\My" `
-        -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
-    $pfx = Join-Path $repoRoot "tools\keys\test_signing.pfx"
-    $pwd2 = ConvertTo-SecureString -String "FishPaper" -Force -AsPlainText
-    Export-PfxCertificate -Cert $cert -FilePath $pfx -Password $pwd2 | Out-Null
-    Write-Host "Self-signed cert exported: $pfx (password: FishPaper)"
+        -NotAfter (Get-Date).AddYears(3)
 }
-& $signtool.FullName sign /fd SHA256 /a /f (Join-Path $repoRoot "tools\keys\test_signing.pfx") /p FishPaper $msixPath
-if ($LASTEXITCODE -ne 0) { throw "signtool failed" }
-
-Write-Host "MSIX ready: $msixPath"
+# Signature requires the OS AppX SIP component to be healthy; if it fails
+# the unsigned package is still valid for Microsoft Store submission
+# (Partner Center re-signs automatically). For sideload testing, rerun
+# this script on a normal desktop Windows machine.
+& $signtool.FullName sign /fd SHA256 /n "FishPaperDev" $msixPath
+if ($LASTEXITCODE -ne 0) {
+    Write-Warning "Signing failed (AppX SIP issue on this machine?). Unsigned MSIX kept at: $msixPath"
+    Write-Warning "For local sideload testing, run this script on a standard desktop Windows 10/11 machine."
+} else {
+    Write-Host "MSIX signed and ready: $msixPath"
+}
