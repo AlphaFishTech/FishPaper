@@ -15,20 +15,20 @@
             <TextBlock Text="今日壁纸" FontSize="28" FontWeight="SemiBold"
                        Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
 
-            <!-- 16:9 大图展示区域（对应设计稿 aspect-ratio: 16/9, dashed border, card 背景） -->
+            <!-- 16:9 大图展示区域：固定高度，切换分辨率时布局不跳动 -->
             <Border CornerRadius="8"
+                    Height="380"
                     Background="{ThemeResource LayerFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1">
                 <Grid CornerRadius="8" Margin="12">
-                    <Image x:Name="MainImage" Stretch="Uniform" MaxHeight="280" />
-                    <TextBlock Text="今日壁纸展示区域"
+                    <Image x:Name="MainImage" Stretch="Uniform" Opacity="0" ImageOpened="MainImage_ImageOpened" />
+                    <TextBlock Text="正在加载今日壁纸..."
                                x:Name="PlaceholderText"
                                Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                FontSize="14"
                                HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Visibility="Collapsed" />
+                               VerticalAlignment="Center" />
                 </Grid>
             </Border>
 

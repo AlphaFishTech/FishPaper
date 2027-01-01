@@ -72,10 +72,13 @@ namespace FishPaper.Pages
                 }
                 if (BackdropTypeCombo.SelectedIndex < 0) BackdropTypeCombo.SelectedIndex = 0;
 
-                // TransparentBackground
-                var tg = AppData.Config.TryGetValue("transparent_background", out var tgv)
-                    ? tgv.Equals("true", StringComparison.OrdinalIgnoreCase) : true;
-                TransparentBackgroundSwitch.IsOn = tg;
+                // 预览分辨率
+                var pr = AppData.Config.TryGetValue("preview_resolution", out var prv) ? prv : "720";
+                for (int i = 0; i < PreviewResolutionCombo.Items.Count; i++)
+                {
+                    if (PreviewResolutionCombo.Items[i] is ComboBoxItem ci && (ci.Tag as string) == pr)
+                    { PreviewResolutionCombo.SelectedIndex = i; break; }
+                }
 
                 // AutoUpdateList
                 var au = AppData.Config.TryGetValue("auto_update_list", out var auv)
@@ -91,11 +94,26 @@ namespace FishPaper.Pages
 
                 // ApiSource（github=GitHub Pages 源（推荐）；official=官网 IP 源，仅 GitHub 不可用时使用）
                 var api = AppData.Config.TryGetValue("api_source", out var ap) ? ap : "github";
-                if (api.Equals("official", StringComparison.OrdinalIgnoreCase)) ApiSourceCombo.SelectedIndex = 2;
+                if (api.Equals("official", StringComparison.OrdinalIgnoreCase)) ApiSourceCombo.SelectedIndex = 1;
                 else ApiSourceCombo.SelectedIndex = 0;
             }
             catch { }
             _isLoading = false;
+        }
+
+        private void AutoSave() => MainWindow.Instance?.SaveConfig();
+
+        // ===== Expander 单开：展开一个收起其他 =====
+        private void Expander_Expanded(object sender, EventArgs e)
+        {
+            try
+            {
+                if (ExpGeneral != null && !ReferenceEquals(sender, ExpGeneral)) ExpGeneral.IsExpanded = false;
+                if (ExpAppearance != null && !ReferenceEquals(sender, ExpAppearance)) ExpAppearance.IsExpanded = false;
+                if (ExpDownload != null && !ReferenceEquals(sender, ExpDownload)) ExpDownload.IsExpanded = false;
+                if (ExpUpdate != null && !ReferenceEquals(sender, ExpUpdate)) ExpUpdate.IsExpanded = false;
+            }
+            catch { }
         }
 
         private void AutoStartCheck_Toggled(object sender, RoutedEventArgs e)
@@ -105,6 +123,7 @@ namespace FishPaper.Pages
             {
                 SetAutoStart(AutoStartCheck.IsOn);
                 AppData.Config["autostart"] = AutoStartCheck.IsOn ? "true" : "false";
+                AutoSave();
             }
             catch { }
         }
@@ -113,7 +132,10 @@ namespace FishPaper.Pages
         {
             if (_isLoading) return;
             if (CloseBehaviorCombo.SelectedItem is ComboBoxItem ci)
+            {
                 AppData.Config["close_behavior"] = ci.Tag as string ?? "Tray";
+                AutoSave();
+            }
         }
 
         private void ThemeMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -124,6 +146,7 @@ namespace FishPaper.Pages
                 var tag = ci.Tag as string ?? "System";
                 AppData.Config["theme_mode"] = tag;
                 ApplyThemeMode(tag);
+                AutoSave();
             }
         }
 
@@ -136,11 +159,11 @@ namespace FishPaper.Pages
                 AppData.Config["color_theme"] = tag;
                 // 强调色即时生效
                 MainWindow.Instance?.ApplyAccentColor(tag);
-                MainWindow.Instance?.SaveConfig();
+                AutoSave();
             }
         }
 
-        private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_isLoading) return;
             if (LanguageCombo.SelectedItem is ComboBoxItem ci)
@@ -148,7 +171,37 @@ namespace FishPaper.Pages
                 var tag = ci.Tag as string ?? "zh-CN";
                 AppData.Config["language"] = tag;
                 try { Strings.Culture = new CultureInfo(tag); } catch { }
-                LanguageRestartHint.Visibility = Visibility.Visible;
+                AutoSave();
+
+                // 询问是否立即重启以完整应用语言
+                try
+                {
+                    var dialog = new ContentDialog
+                    {
+                        XamlRoot = this.XamlRoot,
+                        Title = "语言已更改",
+                        Content = "立即重启软件以完整应用新语言设置吗？",
+                        PrimaryButtonText = "立即重启",
+                        CloseButtonText = "稍后手动重启",
+                        DefaultButton = ContentDialogButton.Primary
+                    };
+                    var result = await dialog.ShowAsync();
+                    if (result == ContentDialogResult.Primary)
+                    {
+                        // 重启：启动新进程并退出当前实例
+                        var exePath = Environment.ProcessPath;
+                        if (!string.IsNullOrEmpty(exePath))
+                        {
+                            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                            {
+                                FileName = exePath,
+                                UseShellExecute = true
+                            });
+                            App.MainWindowInstance?.Close();
+                        }
+                    }
+                }
+                catch { }
             }
         }
 
@@ -159,46 +212,62 @@ namespace FishPaper.Pages
             {
                 var type = ci.Tag as string ?? "Mica";
                 AppData.Config["backdrop_type"] = type;
-                // Trigger backdrop update via MainWindow
                 MainWindow.Instance?.ApplyBackdropFromConfig();
-                MainWindow.Instance?.SaveConfig();
+                AutoSave();
             }
         }
 
-        private void TransparentBackground_Toggled(object sender, RoutedEventArgs e)
+        private void PreviewResolution_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_isLoading) return;
-            AppData.Config["transparent_background"] = TransparentBackgroundSwitch.IsOn ? "true" : "false";
-            MainWindow.Instance?.ApplyBackdropFromConfig();
-            MainWindow.Instance?.SaveConfig();
+            if (PreviewResolutionCombo.SelectedItem is ComboBoxItem ci)
+            {
+                AppData.Config["preview_resolution"] = ci.Tag as string ?? "720";
+                AutoSave();
+            }
         }
 
-        private void SaveSoftwareSettings_Click(object sender, RoutedEventArgs e)
+        private void DownloadThreadsBox_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+        {
+            if (_isLoading) return;
+            try
+            {
+                AppData.Config["download_threads"] = ((int)sender.Value).ToString();
+                AutoSave();
+            }
+            catch { }
+        }
+
+        private void AutoUpdateListCheck_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_isLoading) return;
+            AppData.Config["auto_update_list"] = AutoUpdateListCheck.IsOn ? "true" : "false";
+            AutoSave();
+        }
+
+        private void DefaultListCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isLoading) return;
+            if (DefaultListCombo.SelectedItem is ComboBoxItem dlItem)
+            {
+                AppData.Config["default_list"] = dlItem.Tag as string ?? dlItem.Content as string ?? "local";
+                AutoSave();
+            }
+        }
+
+        private async void CheckUpdateNow_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                AppData.Config["download_threads"] = ((int)DownloadThreadsBox.Value).ToString();
-                AppData.Config["auto_update_list"] = AutoUpdateListCheck.IsOn ? "true" : "false";
-                if (DefaultListCombo.SelectedItem is ComboBoxItem dlItem)
-                    AppData.Config["default_list"] = dlItem.Tag as string ?? dlItem.Content as string ?? "local";
-                MainWindow.Instance?.SaveConfig();
-                AppSettingsStatusText.Text = "设置已保存。";
+                CheckUpdateNowBtn.IsEnabled = false;
+                if (MainWindow.Instance != null)
+                    await MainWindow.Instance.AutoUpdateListAsync();
+                CheckUpdateNowBtn.IsEnabled = true;
             }
-            catch (Exception ex)
+            catch
             {
-                AppSettingsStatusText.Text = "保存失败: " + ex.Message;
+                CheckUpdateNowBtn.IsEnabled = true;
             }
-        }
-
-        private void CheckUpdateNow_Click(object sender, RoutedEventArgs e)
-        {
-            AppSettingsStatusText.Text = "正在检查更新...";
-            _ = System.Threading.Tasks.Task.Run(async () =>
-            {
-                try { if (MainWindow.Instance != null) await MainWindow.Instance.AutoUpdateListAsync(); }
-                catch { }
-                DispatcherQueue.TryEnqueue(() => AppSettingsStatusText.Text = "列表更新检查完成。");
-            });
         }
 
         private static void SetAutoStart(bool enable)

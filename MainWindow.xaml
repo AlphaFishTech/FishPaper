@@ -17,16 +17,15 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- 标题栏：左 返回+侧栏切换 / 中 标题 / 右 主题切换+系统caption预留 -->
+        <!-- 标题栏：左 返回 / 中 标题 / 右 系统caption预留 -->
         <Grid x:Name="AppTitleBar" Grid.Row="0" Background="Transparent" Height="48">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!-- 返回按钮（对应设计稿 chevron-left） -->
+            <!-- 返回按钮 -->
             <Button x:Name="BackButton"
                     Click="BackButton_Click"
                     Grid.Column="0"
@@ -38,28 +37,12 @@
                     VerticalAlignment="Center"
                     HorizontalAlignment="Center"
                     ToolTipService.ToolTip="返回">
-                <FontIcon Glyph="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="16" />
-            </Button>
-
-            <!-- 侧栏切换按钮（对应设计稿 panel-left-close） -->
-            <Button x:Name="CollapseNavButtonLeft"
-                    Click="CollapseNavButton_Click"
-                    Grid.Column="1"
-                    Width="46" Height="46"
-                    Margin="0,1,0,1"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Padding="0"
-                    VerticalAlignment="Center"
-                    HorizontalAlignment="Center"
-                    x:Uid="CollapseNavBtn">
-                <FontIcon Glyph="&#xE700;" FontFamily="Segoe MDL2 Assets" FontSize="16" />
+                <FontIcon Glyph="&#xE72B;" FontFamily="Segoe Fluent Icons" FontSize="16" />
             </Button>
 
             <!-- 拖拽区域 + 标题文本 -->
-            <Grid x:Name="DragRegion" Grid.Column="2" Margin="12,0,0,0">
+            <Grid x:Name="DragRegion" Grid.Column="1" Margin="12,0,0,0">
                 <TextBlock x:Name="AppTitleText"
-                           x:Uid="AppTitleText"
                            VerticalAlignment="Center"
                            Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}"
                            FontSize="13"
@@ -68,19 +51,17 @@
             </Grid>
 
             <!-- 预留系统 caption 按钮空间（最小化/最大化/关闭 约 138px） -->
-            <StackPanel Grid.Column="3" Orientation="Horizontal">
-                <Grid Width="138" />
-            </StackPanel>
+            <Grid Grid.Column="2" Width="138" />
         </Grid>
 
-        <!-- NavigationView + Frame 导航 -->
+        <!-- NavigationView + Frame 导航（折叠按钮在菜单顶部，即首页按钮上方） -->
         <NavigationView x:Name="NavView"
                         Grid.Row="1"
                         PaneDisplayMode="Left"
                         IsPaneOpen="True"
                         CompactPaneLength="48"
                         OpenPaneLength="260"
-                        IsPaneToggleButtonVisible="False"
+                        IsPaneToggleButtonVisible="True"
                         IsBackButtonVisible="Collapsed"
                         IsSettingsVisible="False"
                         SelectionChanged="NavView_SelectionChanged">

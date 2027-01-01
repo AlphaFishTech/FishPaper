@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -12,6 +13,24 @@ namespace FishPaper.Pages
 {
     public sealed partial class DownloadPage : Page
     {
+        // 分辨率联动表：方向 -> 比例 -> [(显示名, 后缀)]
+        private static readonly Dictionary<string, Dictionary<string, List<(string Label, string Suffix)>>> ResTable =
+            new(StringComparer.Ordinal)
+            {
+                ["landscape"] = new(StringComparer.Ordinal)
+                {
+                    ["16:9"] = new() { ("3840x2160 (UHD)", "_UHD.jpg"), ("2560x1440", "_2560x1440.jpg"), ("1920x1080", "_1920x1080.jpg"), ("1366x768", "_1366x768.jpg"), ("1280x720", "_1280x720.jpg") },
+                    ["16:10"] = new() { ("2560x1600", "_2560x1600.jpg"), ("1920x1200", "_1920x1200.jpg"), ("1280x800", "_1280x800.jpg") },
+                    ["4:3"] = new() { ("1600x1200", "_1600x1200.jpg"), ("1024x768", "_1024x768.jpg") },
+                    ["21:9"] = new() { ("3440x1440", "_3440x1440.jpg"), ("2560x1080", "_2560x1080.jpg") },
+                    ["32:9"] = new() { ("5120x1440", "_5120x1440.jpg") },
+                },
+                ["portrait"] = new(StringComparer.Ordinal)
+                {
+                    ["9:16"] = new() { ("1080x1920", "_1080x1920.jpg"), ("768x1280", "_768x1280.jpg") },
+                },
+            };
+
         public DownloadPage()
         {
             this.InitializeComponent();
@@ -24,9 +43,81 @@ namespace FishPaper.Pages
             {
                 DownloadFolderText.Text = AppData.WallpaperFolderPath;
                 InitDateCombos();
-                InitAspectAndResolution();
+                // 命名规则恢复
+                var naming = AppData.Config.TryGetValue("download_naming", out var nm) ? nm : "original";
+                for (int i = 0; i < NamingCombo.Items.Count; i++)
+                    if ((NamingCombo.Items[i] as ComboBoxItem)?.Tag as string == naming)
+                    { NamingCombo.SelectedIndex = i; break; }
+                // 方向/比例/分辨率联动
+                RebuildAspectOptions();
             }
             catch { }
+        }
+
+        // ===== Expander 单开：展开一个收起其他 =====
+        private void Expander_Expanded(object sender, EventArgs e)
+        {
+            try
+            {
+                if (ExpAdapter != null && !ReferenceEquals(sender, ExpAdapter)) ExpAdapter.IsExpanded = false;
+                if (ExpHistory != null && !ReferenceEquals(sender, ExpHistory)) ExpHistory.IsExpanded = false;
+            }
+            catch { }
+        }
+
+        private void NamingCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            try
+            {
+                if (NamingCombo.SelectedItem is ComboBoxItem ci)
+                {
+                    AppData.Config["download_naming"] = ci.Tag as string ?? "original";
+                    MainWindow.Instance?.SaveConfig();
+                }
+            }
+            catch { }
+        }
+
+        // ===== 方向 -> 比例 -> 分辨率 联动 =====
+        private void OrientationCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            try { RebuildAspectOptions(); } catch { }
+        }
+
+        private void RebuildAspectOptions()
+        {
+            var orientation = (OrientationCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? "landscape";
+            AspectRatioCombo.Items.Clear();
+            foreach (var ratio in ResTable[orientation].Keys.OrderBy(x => x))
+                AspectRatioCombo.Items.Add(new ComboBoxItem { Content = ratio });
+
+            // 默认选 16:9（横屏）/ 9:16（竖屏）
+            var defRatio = orientation == "portrait" ? "9:16" : "16:9";
+            for (int i = 0; i < AspectRatioCombo.Items.Count; i++)
+                if ((AspectRatioCombo.Items[i] as ComboBoxItem)?.Content as string == defRatio)
+                { AspectRatioCombo.SelectedIndex = i; break; }
+            if (AspectRatioCombo.SelectedIndex < 0 && AspectRatioCombo.Items.Count > 0)
+                AspectRatioCombo.SelectedIndex = 0;
+        }
+
+        private void AspectRatioCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            try { RebuildResolutionOptions(); } catch { }
+        }
+
+        private void RebuildResolutionOptions()
+        {
+            ResolutionCombo.Items.Clear();
+            var orientation = (OrientationCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? "landscape";
+            var ratio = (AspectRatioCombo.SelectedItem as ComboBoxItem)?.Content as string ?? "16:9";
+            if (ResTable.TryGetValue(orientation, out var byRatio) && byRatio.TryGetValue(ratio, out var list))
+            {
+                foreach (var (label, suffix) in list)
+                    ResolutionCombo.Items.Add(new ComboBoxItem { Content = label, Tag = suffix });
+                ResolutionCombo.SelectedIndex = 0; // 默认最高分辨率（UHD 优先）
+            }
+            if (ResolutionCombo.Items.Count == 0)
+                ResolutionCombo.Items.Add(new ComboBoxItem { Content = "1920x1080", Tag = "_1920x1080.jpg" });
         }
 
         private void InitDateCombos()
@@ -43,99 +134,6 @@ namespace FishPaper.Pages
             SelectComboByContent(DayCombo, defDate.Day.ToString("D2"));
         }
 
-        private void InitAspectAndResolution()
-        {
-            try
-            {
-                var aspectSet = new HashSet<string>();
-                var resMap = new Dictionary<string, List<string>>();
-
-                // 从列表文件解析分辨率元数据（仅 XML 格式列表包含 resolution 节点）
-                foreach (var f in BingApi.GetListFiles())
-                {
-                    try
-                    {
-                        var xdoc = System.Xml.Linq.XDocument.Load(f);
-                        var resNodes = xdoc.Descendants("resolution").ToList();
-                        foreach (var resNode in resNodes)
-                        {
-                            var r = (string?)resNode.Attribute("name") ?? "";
-                            var ar = (string?)resNode.Attribute("aspect_ratio") ?? "";
-                            if (string.IsNullOrEmpty(ar) && !string.IsNullOrEmpty(r) && r.Contains('x'))
-                            {
-                                var parts = r.Split('x');
-                                if (parts.Length == 2 && int.TryParse(parts[0], out var w) && int.TryParse(parts[1], out var h))
-                                    ar = $"{w / Gcd(w, h)}:{h / Gcd(w, h)}";
-                            }
-                            if (!string.IsNullOrEmpty(ar))
-                            {
-                                aspectSet.Add(ar);
-                                if (!resMap.ContainsKey(ar)) resMap[ar] = new List<string>();
-                                if (!string.IsNullOrEmpty(r) && !resMap[ar].Contains(r)) resMap[ar].Add(r);
-                            }
-                        }
-                    }
-                    catch { }
-                }
-
-                // 列表未提供分辨率元数据（纯文本格式）时，使用内置默认表
-                if (aspectSet.Count == 0)
-                {
-                    foreach (var kv in BingApi.DefaultResolutions)
-                    {
-                        aspectSet.Add(kv.Key);
-                        resMap[kv.Key] = kv.Value;
-                    }
-                }
-
-                foreach (var a in aspectSet.OrderBy(x => x)) AspectRatioCombo.Items.Add(new ComboBoxItem { Content = a });
-                // Select 16:9 or first
-                for (int i = 0; i < AspectRatioCombo.Items.Count; i++)
-                {
-                    if ((AspectRatioCombo.Items[i] as ComboBoxItem)?.Content as string == "16:9")
-                    { AspectRatioCombo.SelectedIndex = i; break; }
-                }
-                if (AspectRatioCombo.SelectedIndex < 0 && AspectRatioCombo.Items.Count > 0) AspectRatioCombo.SelectedIndex = 0;
-
-                AspectRatioCombo.Tag = resMap;
-            }
-            catch { }
-        }
-
-        private void AspectRatioCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            try
-            {
-                ResolutionCombo.Items.Clear();
-                var map = AspectRatioCombo.Tag as Dictionary<string, List<string>>;
-                var key = (AspectRatioCombo.SelectedItem as ComboBoxItem)?.Content as string;
-                if (!string.IsNullOrEmpty(key) && map != null && map.ContainsKey(key))
-                {
-                    foreach (var rr in map[key].Distinct().OrderBy(x => x))
-                        ResolutionCombo.Items.Add(new ComboBoxItem { Content = rr, Tag = "_" + rr + ".jpg" });
-                }
-                if (ResolutionCombo.Items.Count == 0)
-                    ResolutionCombo.Items.Add(new ComboBoxItem { Content = "3840x2160", Tag = "_3840x2160.jpg" });
-
-                // Select highest resolution
-                long bestArea = -1; int bestIndex = -1;
-                for (int j = 0; j < ResolutionCombo.Items.Count; j++)
-                {
-                    var it = ResolutionCombo.Items[j] as ComboBoxItem;
-                    if (it == null) continue;
-                    var content = it.Content as string ?? "";
-                    var m = System.Text.RegularExpressions.Regex.Match(content, @"(\d{3,4})x(\d{3,4})");
-                    if (m.Success && int.TryParse(m.Groups[1].Value, out var w) && int.TryParse(m.Groups[2].Value, out var h))
-                    {
-                        long area = (long)w * h;
-                        if (area > bestArea) { bestArea = area; bestIndex = j; }
-                    }
-                }
-                if (bestIndex >= 0) ResolutionCombo.SelectedIndex = bestIndex;
-            }
-            catch { }
-        }
-
         private void DownloadHistoryCheck_Toggled(object sender, RoutedEventArgs e)
         {
             bool enabled = DownloadHistoryCheck.IsOn;
@@ -145,6 +143,44 @@ namespace FishPaper.Pages
         }
 
         private void DatePart_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
+
+        // ===== 命名规则 =====
+        private string MakeFileName(string urlBase, string endDate, string suffix, string rule, string folder)
+        {
+            switch (rule)
+            {
+                case "date":
+                    // 图片日期：2026-12-31_UHD.jpg
+                    var day = ParseEndDate(endDate);
+                    return $"{day}{suffix}";
+                case "index":
+                    // 数字编号：扫描目录中最大编号 +1（三位数）
+                    int next = 1;
+                    try
+                    {
+                        var rx = new Regex(@"^(\d{3})\.jpg$", RegexOptions.IgnoreCase);
+                        foreach (var f in Directory.GetFiles(folder, "*.jpg"))
+                        {
+                            var m = rx.Match(Path.GetFileName(f));
+                            if (m.Success && int.TryParse(m.Groups[1].Value, out var v) && v >= next)
+                                next = v + 1;
+                        }
+                    }
+                    catch { }
+                    return $"{next:D3}{suffix}";
+                default:
+                    // 保持原文件名（OHR.XXX_MARKET123_UHD.jpg）
+                    return BingApi.FileNameFromUrlBase(urlBase, suffix);
+            }
+        }
+
+        private static string ParseEndDate(string endDate)
+        {
+            if (!string.IsNullOrEmpty(endDate) && endDate.Length == 8 &&
+                DateTime.TryParseExact(endDate, "yyyyMMdd", null, System.Globalization.DateTimeStyles.None, out var d))
+                return d.ToString("yyyy-MM-dd");
+            return DateTime.Today.ToString("yyyy-MM-dd");
+        }
 
         private async void StartDownloadButton_Click(object sender, RoutedEventArgs e)
         {
@@ -165,6 +201,8 @@ namespace FishPaper.Pages
                 // 竖屏模式：Bing 提供的竖版图片使用独立后缀
                 if (OrientationCombo?.SelectedIndex == 1)
                     suffix = "_1080x1920.jpg";
+
+                var naming = (NamingCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? "original";
 
                 // HPImageArchive 没有 date 参数，只能用 idx 回溯天数（0=今天，约 15 天内有效）
                 int idx = 0;
@@ -206,23 +244,23 @@ namespace FishPaper.Pages
                 int threads = int.TryParse(dtRaw, out var dt) ? Math.Max(1, Math.Min(32, dt)) : 4;
 
                 DownloadStatusText.Text = "";
-                int total = 0, done = 0, count = 0;
+                int total = 0, count = 0;
                 var tasks = new List<Task>();
                 using var semaphore = new SemaphoreSlim(threads);
 
                 foreach (var img in images.EnumerateArray())
                 {
                     var urlBase = img.GetProperty("urlbase").GetString();
+                    var endDate = img.TryGetProperty("enddate", out var edEl) ? edEl.GetString() ?? "" : "";
                     if (string.IsNullOrEmpty(urlBase)) continue;
                     var fullUrl = BingApi.BuildImageUrl(urlBase, suffix);
-                    var fileName = BingApi.FileNameFromUrlBase(urlBase, suffix);
+                    var fileName = MakeFileName(urlBase, endDate, suffix, naming, folder);
                     var outPath = Path.Combine(folder, fileName);
                     total++;
 
                     if (File.Exists(outPath))
                     {
                         AppendStatus($"已存在: {fileName}");
-                        done++;
                         continue;
                     }
 
@@ -243,7 +281,6 @@ namespace FishPaper.Pages
                         finally
                         {
                             semaphore.Release();
-                            Interlocked.Increment(ref done);
                         }
                     }));
                 }
@@ -257,7 +294,7 @@ namespace FishPaper.Pages
             }
         }
 
-        /// <summary>向下载状态框追加一行；后台线程调用时自动调度到 UI 线程。</summary>
+        /// <summary>向下载状态追加一行；后台线程调用时自动调度到 UI 线程。</summary>
         private void AppendStatus(string text)
         {
             void Append()
@@ -283,6 +320,7 @@ namespace FishPaper.Pages
                     DownloadFolderText.Text = folder.Path;
                     AppData.WallpaperFolderPath = folder.Path;
                     AppData.Config["download_folder"] = folder.Path;
+                    MainWindow.Instance?.SaveConfig();
                 }
             }
             catch { }
@@ -301,6 +339,7 @@ namespace FishPaper.Pages
                     AppData.WallpaperFolderPath = newPath;
                     AppData.Config["download_folder"] = newPath;
                     DownloadStatusText.Text = "下载目录已更新：" + newPath;
+                    MainWindow.Instance?.SaveConfig();
                 }
                 catch (Exception ex)
                 {
@@ -315,13 +354,6 @@ namespace FishPaper.Pages
             {
                 if ((cb.Items[i] as ComboBoxItem)?.Content as string == content) { cb.SelectedIndex = i; return; }
             }
-        }
-
-        private static int Gcd(int a, int b)
-        {
-            a = Math.Abs(a); b = Math.Abs(b);
-            while (b != 0) { var t = a % b; a = b; b = t; }
-            return a == 0 ? 1 : a;
         }
     }
 }

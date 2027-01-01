@@ -32,7 +32,8 @@
         </Grid>
 
         <!-- 方形缩略图网格（对应设计稿 grid auto-fill minmax(140px, 1fr)，aspect-ratio: 1/1） -->
-        <GridView x:Name="PreviewGridView" Grid.Row="1" SelectionMode="None" IsItemClickEnabled="False" Padding="0"
+        <GridView x:Name="PreviewGridView" Grid.Row="1" SelectionMode="None" IsItemClickEnabled="True"
+                  ItemClick="PreviewGridView_ItemClick" Padding="0"
                   VirtualizingStackPanel.VirtualizationMode="Recycling"
                   ContainerContentChanging="PreviewGridView_ContainerContentChanging">
             <GridView.ItemTemplate>

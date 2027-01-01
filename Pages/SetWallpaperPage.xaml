@@ -76,19 +76,45 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- 预览（今日必应壁纸） -->
-                    <Border x:Name="PreviewPanel" Grid.Column="0" Grid.Row="0" VerticalAlignment="Top" Height="200"
-                            CornerRadius="8"
-                            Background="{ThemeResource LayerFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1">
-                        <Grid>
-                            <Image x:Name="PreviewImage" Stretch="Uniform" />
-                            <TextBlock x:Name="PreviewPlaceholder" Text="壁纸效果预览" FontSize="14"
-                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                    <!-- 预览（今日必应壁纸）：16:9 显示器造型，与用户显示器比例一致 -->
+                    <StackPanel x:Name="PreviewPanel" Grid.Column="0" Grid.Row="0" VerticalAlignment="Top" Spacing="0">
+                        <Border CornerRadius="14"
+                                Background="#FF1B1B1F"
+                                BorderBrush="#FF38383E"
+                                BorderThickness="2"
+                                Padding="10">
+                            <!-- 屏幕区：16:9（内容宽 ~332 -> 高 ~187） -->
+                            <Border CornerRadius="6" Background="#FF000000" Height="186" Clip="{x:Null}">
+                                <Grid>
+                                    <Image x:Name="PreviewImage" Stretch="UniformToFill" Opacity="0" ImageOpened="PreviewImage_ImageOpened" />
+                                    <TextBlock x:Name="PreviewPlaceholder" Text="壁纸效果预览" FontSize="14"
+                                               Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </Border>
+                        <!-- 显示器底座：颈 + 底盘 -->
+                        <StackPanel HorizontalAlignment="Center" Spacing="0">
+                            <Border Width="70" Height="22" Background="#FF222226" CornerRadius="0,0,3,3" />
+                            <Border Width="200" Height="12" Background="#FF2E2E33" CornerRadius="4,4,10,10" />
+                        </StackPanel>
+
+                        <!-- 屏幕参数卡（填充左列空白） -->
+                        <settings:SettingsCard Header="屏幕分辨率" Description="主显示器物理分辨率" Margin="0,20,0,0">
+                            <settings:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xE7F4;" />
+                            </settings:SettingsCard.HeaderIcon>
+                            <TextBlock x:Name="ScreenResText" FontSize="13"
+                                       Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
+                        </settings:SettingsCard>
+                        <settings:SettingsCard Header="屏幕比例" Description="当前主显示器宽高比">
+                            <settings:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xE7A8;" />
+                            </settings:SettingsCard.HeaderIcon>
+                            <TextBlock x:Name="ScreenRatioText" FontSize="13"
+                                       Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
+                        </settings:SettingsCard>
+                    </StackPanel>
 
                     <!-- 设置面板 -->
                     <StackPanel x:Name="SettingsPanel" Grid.Column="1" Grid.Row="0" Spacing="4">

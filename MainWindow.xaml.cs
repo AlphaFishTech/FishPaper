@@ -21,7 +21,7 @@ namespace FishPaper
         private string _appFolderPath = null!;
         private string _wallpaperFolderPath = null!;
         private string _configFilePath = null!;
-        private const string AppVersion = "b0.1";
+        private const string AppVersion = "2.0";
         private bool _initialSizeApplied = false;
 
         private TrayManager? _trayManager;
@@ -33,7 +33,7 @@ namespace FishPaper
             this.InitializeComponent();
 
             // 标题栏文本：与设计稿保持一致 "FishPaper-[版本号] 作者:世一史蒂夫"
-            try { if (AppTitleText != null) AppTitleText.Text = $"FishPaper-{AppVersion} 作者:世一史蒂夫"; } catch { }
+            try { if (AppTitleText != null) AppTitleText.Text = $"FishPaper v{AppVersion}"; } catch { }
 
             // WinUI3 标准标题栏：将内容延伸到标题栏区域
             this.ExtendsContentIntoTitleBar = true;
@@ -44,7 +44,7 @@ namespace FishPaper
                 var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
                 var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hwnd);
                 var appWindow = AppWindow.GetFromWindowId(windowId);
-                try { appWindow.Title = "FishPaper"; } catch { }
+                try { appWindow.Title = $"FishPaper v{AppVersion}"; } catch { }
                 if (appWindow.Presenter is OverlappedPresenter presenter)
                 {
                     presenter.IsMinimizable = true;
@@ -337,6 +337,47 @@ namespace FishPaper
                 NavView.SelectedItem = NavView.MenuItems[0] as NavigationViewItem;
                 // 自动更新列表
                 TryAutoUpdateList();
+
+                // 首次启动：询问壁纸存放目录
+                if (!AppData.Config.ContainsKey("first_run_done"))
+                    _ = ShowFirstRunDialogAsync();
+            }
+            catch { }
+        }
+
+        /// <summary>首次启动向导：询问壁纸存放目录并写入配置文件。</summary>
+        private async Task ShowFirstRunDialogAsync()
+        {
+            try
+            {
+                var tb = new TextBox { Text = AppData.WallpaperFolderPath, Width = 380 };
+                var panel = new StackPanel { Spacing = 12 };
+                panel.Children.Add(new TextBlock
+                {
+                    Text = "选择壁纸保存目录，下载与幻灯片将使用该目录。\n可直接修改路径，留空则使用默认位置。\n后续可在「软件设置 → 下载目录」中更改。",
+                    TextWrapping = TextWrapping.Wrap
+                });
+                panel.Children.Add(tb);
+
+                var dialog = new ContentDialog
+                {
+                    XamlRoot = this.Content.XamlRoot,
+                    Title = "欢迎使用 FishPaper",
+                    Content = panel,
+                    PrimaryButtonText = "使用此目录",
+                    CloseButtonText = "跳过",
+                    DefaultButton = ContentDialogButton.Primary
+                };
+                var result = await dialog.ShowAsync();
+                if (result == ContentDialogResult.Primary && !string.IsNullOrWhiteSpace(tb.Text))
+                {
+                    var dir = tb.Text.Trim();
+                    try { Directory.CreateDirectory(dir); } catch { }
+                    AppData.Config["wallpaper_path"] = dir;
+                    AppData.WallpaperFolderPath = dir;
+                }
+                AppData.Config["first_run_done"] = "1";
+                SaveConfig();
             }
             catch { }
         }
@@ -589,6 +630,10 @@ namespace FishPaper
             try
             {
                 var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+                // caption 按钮用系统深浅色（Win11 Fluent 渲染，避免 Win32 方角样式）
+                var isDarkNow = (this.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark;
+                var dark = isDarkNow ? 1 : 0;
+                NativeMethods.DwmSetWindowAttribute(hwnd, NativeMethods.DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
                 var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hwnd);
                 var appWindow = AppWindow.GetFromWindowId(windowId);
                 if (appWindow != null)

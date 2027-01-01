@@ -19,6 +19,20 @@ namespace FishPaper.Pages
             {
                 SlideshowFolderText.Text = AppData.WallpaperFolderPath;
                 UpdateIntervalEnabledState();
+
+                // 屏幕参数卡：主显示器分辨率与比例
+                try
+                {
+                    var b = Microsoft.UI.Windowing.DisplayArea.Primary.OuterBounds;
+                    ScreenResText.Text = $"{b.Width} x {b.Height}";
+                    var g = Gcd(b.Width, b.Height);
+                    ScreenRatioText.Text = $"{b.Width / g}:{b.Height / g}";
+                }
+                catch
+                {
+                    ScreenResText.Text = "未知";
+                    ScreenRatioText.Text = "未知";
+                }
                 // 切换时间与 Windows 系统设置同步：优先读取系统当前幻灯片间隔
                 int? systemSecs = null;
                 if (App.GetDesktopSlideshowOptions() is var opts && opts.HasValue)
@@ -71,6 +85,24 @@ namespace FishPaper.Pages
                 _ = LoadPreviewAsync();
             }
             catch { }
+        }
+
+        /// <summary>预览图解码完成后淡入。</summary>
+        private void PreviewImage_ImageOpened(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                PreviewPlaceholder.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+                PreviewImage.Opacity = 1;
+            }
+            catch { }
+        }
+
+        private static int Gcd(int a, int b)
+        {
+            a = Math.Abs(a); b = Math.Abs(b);
+            while (b != 0) { var t = a % b; a = b; b = t; }
+            return a == 0 ? 1 : a;
         }
 
         /// <summary>加载今日必应壁纸作为预览图。</summary>

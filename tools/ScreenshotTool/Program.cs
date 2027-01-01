@@ -1,9 +1,9 @@
-// 操控 + 截屏 v3：FlaUI(UIA) 按控件名精确点击导航项 + 截图。
-// 用法: dotnet run --project tools/ScreenshotTool -- <outDir> <processName> <uia点击序列> [waitMs]
-// 点击序列元素： nav:设置壁纸   -> UIA 定位 NavigationViewItem 并点击中心
-//               click:95,212   -> 窗口内坐标点击
-//               shot:xxx.png   -> 仅截图
-// 例:   dotnet run --project tools/ScreenshotTool -- screenshots FishPaper "nav:下载壁纸;shot:dl.png;nav:壁纸预览;shot:preview.png" 3000
+// 操控 + 截屏 v4：无焦点模式。
+//   nav:name     -> UIA Invoke/Selection（不移动鼠标、不抢焦点）
+//   shot:name    -> PrintWindow 离屏截图（窗口被遮挡也能截）
+//   click:x,y    -> 窗口内坐标鼠标点击（备用，会移动鼠标）
+//   tray:left|right -> 投递托盘回调消息并全屏截图
+// 用法: dotnet run --project tools/ScreenshotTool -- <outDir> <processName> <actionSeq> [waitMs]
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -33,22 +33,14 @@ var procs = Process.GetProcessesByName(procName)
     .ToList();
 if (procs.Count == 0) { Console.Error.WriteLine($"No process '{procName}'"); return 1; }
 var hwnd = procs[0].MainWindowHandle;
-Console.WriteLine($"Attached to PID {procs[0].Id}");
-
-// --- 固定窗口位置 ---
-Win32.ShowWindow(hwnd, Win32.SW_RESTORE);
-Win32.SetWindowPos(hwnd, Win32.HWND_TOPMOST, 50, 50, 0, 0, Win32.SWP_NOSIZE | Win32.SWP_SHOWWINDOW);
-Win32.SetForegroundWindow(hwnd);
-Thread.Sleep(900);
-Win32.SetWindowPos(hwnd, Win32.HWND_NOTOPMOST, 50, 50, 0, 0, Win32.SWP_NOSIZE | Win32.SWP_SHOWWINDOW);
-Thread.Sleep(300);
+Console.WriteLine($"Attached to PID {procs[0].Id} (no-focus mode)");
 
 var screen = Screen.PrimaryScreen!.Bounds;
 
 // --- tray:left|right 模式：向窗口投递托盘回调消息（模拟点击托盘图标），全屏截图验证 ---
-if (args.Length > 2 && args[2].StartsWith("tray:"))
+if (actions.Length > 0 && actions[0].StartsWith("tray:"))
 {
-    var button = args[2][5..];
+    var button = actions[0][5..];
     var trayHwnd = Win32.FindWindow(null, "FishPaper");
     if (trayHwnd == IntPtr.Zero) { Console.WriteLine("Window 'FishPaper' not found"); return 1; }
     var msgId = Win32.RegisterWindowMessage("FishPaperTrayCallback");
@@ -70,15 +62,22 @@ if (args.Length > 2 && args[2].StartsWith("tray:"))
     return 0;
 }
 
+/// <summary>PrintWindow 离屏截取窗口（PW_RENDERFULLCONTENT 支持 DirectX 合成），不抢焦点。</summary>
 Image CaptureWindow()
 {
     Win32.GetWindowRect(hwnd, out var rect);
-    using var bmp = new Bitmap(screen.Width, screen.Height);
+    int w = rect.Right - rect.Left;
+    int h = rect.Bottom - rect.Top;
+    if (w <= 0) w = 960;
+    if (h <= 0) h = 648;
+    var bmp = new Bitmap(w, h);
     using (var g = Graphics.FromImage(bmp))
-        g.CopyFromScreen(screen.Location, Point.Empty, screen.Size);
-    var r = new Rectangle(rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top);
-    r.Intersect(new Rectangle(0, 0, screen.Width, screen.Height));
-    return bmp.Clone(r, bmp.PixelFormat);
+    {
+        var hdc = g.GetHdc();
+        Win32.PrintWindow(hwnd, hdc, Win32.PW_RENDERFULLCONTENT);
+        g.ReleaseHdc(hdc);
+    }
+    return bmp;
 }
 
 void Shot(string name)
@@ -93,6 +92,7 @@ var app = FlaUI.Core.Application.Attach(procs[0].Id);
 var window = app.GetMainWindow(automation);
 var cf = new ConditionFactory(new UIA3PropertyLibrary());
 
+/// <summary>UIA 定位元素并点击：优先 Invoke/Selection 模式（无焦点、不移动鼠标），失败回退鼠标。</summary>
 void UiaClick(string name)
 {
     var el = window.FindFirstDescendant(cf => cf.ByText(name));
@@ -103,6 +103,9 @@ void UiaClick(string name)
     }
     var rect = el.BoundingRectangle;
     Console.WriteLine($"  UIA '{name}' rect: {rect.X},{rect.Y} {rect.Width}x{rect.Height}");
+    try { if (el.Patterns.Invoke.IsSupported) { el.Patterns.Invoke.Pattern.Invoke(); return; } } catch { }
+    try { if (el.Patterns.SelectionItem.IsSupported) { el.Patterns.SelectionItem.Pattern.Select(); return; } } catch { }
+    // 回退：模拟鼠标点击
     Win32.SetCursorPos((int)(rect.X + rect.Width / 2), (int)(rect.Y + rect.Height / 2));
     Thread.Sleep(150);
     Win32.mouse_event(Win32.MOUSEEVENTF_LEFTDOWN, 0, 0, 0, UIntPtr.Zero);
@@ -150,6 +153,10 @@ internal static class Win32
 
     public const int WM_LBUTTONUP = 0x0202;
     public const int WM_RBUTTONUP = 0x0205;
+    public const uint PW_RENDERFULLCONTENT = 0x00000002;
+
+    [DllImport("user32.dll")]
+    public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint nFlags);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     public static extern IntPtr FindWindow(string? lpClassName, string lpWindowName);
@@ -159,13 +166,6 @@ internal static class Win32
 
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
-    public static readonly IntPtr HWND_TOPMOST = new(-1);
-    public static readonly IntPtr HWND_NOTOPMOST = new(-2);
-    public const uint SWP_NOSIZE = 0x0001;
-    public const uint SWP_SHOWWINDOW = 0x0040;
-
-    [DllImport("user32.dll")]
-    public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
 
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT { public int Left, Top, Right, Bottom; }

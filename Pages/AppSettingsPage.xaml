@@ -18,7 +18,7 @@
                        Margin="0,0,0,16" />
 
             <!-- ============ 常规 ============ -->
-            <settings:SettingsExpander Header="常规" Description="自启动与窗口关闭行为">
+            <settings:SettingsExpander x:Name="ExpGeneral" Header="常规" Description="自启动与窗口关闭行为" Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE713;" />
                 </settings:SettingsExpander.HeaderIcon>
@@ -44,7 +44,7 @@
             </settings:SettingsExpander>
 
             <!-- ============ 外观 ============ -->
-            <settings:SettingsExpander Header="外观" Description="主题、强调色与窗口背景">
+            <settings:SettingsExpander x:Name="ExpAppearance" Header="外观" Description="主题、强调色与窗口背景" Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE790;" />
                 </settings:SettingsExpander.HeaderIcon>
@@ -74,26 +74,33 @@
                             <ComboBoxItem x:Uid="ColorPink" Tag="Pink" />
                         </ComboBox>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="背景材质" Description="选择窗口背景效果">
+                    <settings:SettingsCard Header="背景材质" Description="选择窗口背景效果（关闭即无）">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE7F4;" />
                         </settings:SettingsCard.HeaderIcon>
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <ComboBox x:Name="BackdropTypeCombo" Width="160" SelectedIndex="0"
-                                      SelectionChanged="BackdropType_SelectionChanged">
-                                <ComboBoxItem x:Uid="BackdropMica" Tag="Mica" />
-                                <ComboBoxItem x:Uid="BackdropAcrylic" Tag="Acrylic" />
-                                <ComboBoxItem x:Uid="BackdropNone" Tag="None" />
-                            </ComboBox>
-                            <ToggleSwitch x:Name="TransparentBackgroundSwitch" OnContent="" OffContent=""
-                                          Toggled="TransparentBackground_Toggled" Margin="0,-4,0,-4" />
-                        </StackPanel>
+                        <ComboBox x:Name="BackdropTypeCombo" Width="160" SelectedIndex="0"
+                                  SelectionChanged="BackdropType_SelectionChanged">
+                            <ComboBoxItem x:Uid="BackdropMica" Tag="Mica" />
+                            <ComboBoxItem x:Uid="BackdropAcrylic" Tag="Acrylic" />
+                            <ComboBoxItem x:Uid="BackdropNone" Tag="None" />
+                        </ComboBox>
+                    </settings:SettingsCard>
+                    <settings:SettingsCard Header="预览分辨率" Description="今日壁纸页的默认预览清晰度">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE7C9;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <ComboBox x:Name="PreviewResolutionCombo" Width="160" SelectedIndex="0"
+                                  SelectionChanged="PreviewResolution_SelectionChanged">
+                            <ComboBoxItem Content="720P" Tag="720" />
+                            <ComboBoxItem Content="1080P" Tag="1080" />
+                            <ComboBoxItem Content="UHD" Tag="UHD" />
+                        </ComboBox>
                     </settings:SettingsCard>
                 </settings:SettingsExpander.Items>
             </settings:SettingsExpander>
 
             <!-- ============ 下载 ============ -->
-            <settings:SettingsExpander Header="下载" Description="线程数与数据源">
+            <settings:SettingsExpander x:Name="ExpDownload" Header="下载" Description="线程数与数据源" Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE896;" />
                 </settings:SettingsExpander.HeaderIcon>
@@ -102,7 +109,7 @@
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8C8;" />
                         </settings:SettingsCard.HeaderIcon>
-                        <NumberBox x:Name="DownloadThreadsBox" Minimum="1" Maximum="32" Value="4"
+                        <NumberBox x:Name="DownloadThreadsBox" Minimum="1" Maximum="32" Value="4" ValueChanged="DownloadThreadsBox_ValueChanged"
                                    Width="120" SpinButtonPlacementMode="Compact" />
                     </settings:SettingsCard>
                     <settings:SettingsCard Header="列表来源" Description="壁纸列表获取渠道；GitHub 源推荐，官网源仅备用">
@@ -118,7 +125,7 @@
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8FD;" />
                         </settings:SettingsCard.HeaderIcon>
-                        <ComboBox x:Name="DefaultListCombo" Width="220" SelectedIndex="0">
+                        <ComboBox x:Name="DefaultListCombo" Width="220" SelectedIndex="0" SelectionChanged="DefaultListCombo_SelectionChanged">
                             <ComboBoxItem x:Uid="ListLocal" Tag="local" />
                         </ComboBox>
                     </settings:SettingsCard>
@@ -144,7 +151,7 @@
                        Margin="56,0,0,4" />
 
             <!-- ============ 更新 ============ -->
-            <settings:SettingsExpander Header="更新" Description="壁纸列表自动更新">
+            <settings:SettingsExpander x:Name="ExpUpdate" Header="更新" Description="壁纸列表自动更新" Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE895;" />
                 </settings:SettingsExpander.HeaderIcon>
@@ -153,7 +160,7 @@
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8FB;" />
                         </settings:SettingsCard.HeaderIcon>
-                        <ToggleSwitch x:Name="AutoUpdateListCheck" IsOn="True" OnContent="" OffContent=""
+                        <ToggleSwitch x:Name="AutoUpdateListCheck" IsOn="True" OnContent="" OffContent="" Toggled="AutoUpdateListCheck_Toggled"
                                       Margin="0,-4,0,-4" />
                     </settings:SettingsCard>
                     <settings:SettingsCard Header="立即检查更新" Description="手动拉取一次远程壁纸列表">
@@ -166,13 +173,9 @@
                 </settings:SettingsExpander.Items>
             </settings:SettingsExpander>
 
-            <!-- ============ 保存 ============ -->
-            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,20,0,0">
-                <Button x:Uid="SaveSettingsBtn" Click="SaveSoftwareSettings_Click" Width="160" Height="36"
-                        Style="{ThemeResource AccentButtonStyle}" CornerRadius="8" />
-                <TextBlock x:Name="AppSettingsStatusText" VerticalAlignment="Center" FontSize="12"
-                           Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
-            </StackPanel>
+            <TextBlock Text="所有设置更改后自动保存" FontSize="12"
+                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                       Margin="56,16,0,0" Opacity="0.7" />
 
         </StackPanel>
     </ScrollViewer>

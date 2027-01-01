@@ -8,6 +8,11 @@
     xmlns:settings="using:CommunityToolkit.WinUI.Controls"
     mc:Ignorable="d">
 
+    <Page.Resources>
+        <FontIcon x:Key="SettingsCardChevron" Glyph="&#xE76C;" FontSize="14"
+                  Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+    </Page.Resources>
+
     <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
                   VerticalScrollMode="Auto" VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="1000" HorizontalAlignment="Stretch" Spacing="4" Padding="28,20,28,32">
@@ -22,30 +27,33 @@
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE946;" />
                 </settings:SettingsCard.HeaderIcon>
-                <TextBlock Text="版本 1.1.0" FontSize="13"
+                <TextBlock Text="版本 2.0" FontSize="13"
                            Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
             </settings:SettingsCard>
 
             <!-- 作者 -->
-            <settings:SettingsCard Header="世一史蒂夫" Description="开发者 / Designer">
+            <settings:SettingsCard Header="世一史蒂夫" Description="开发者 / Designer"
+                                   IsClickEnabled="True" Click="OpenAuthorGit_Click"
+                                   ActionIcon="{StaticResource SettingsCardChevron}">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE77B;" />
                 </settings:SettingsCard.HeaderIcon>
-                <Button Content="GitHub" Padding="14,6" CornerRadius="8" Click="OpenAuthorGit_Click" />
             </settings:SettingsCard>
 
-            <!-- 链接 -->
-            <settings:SettingsCard Header="智鱼工作室" Description="工作室 GitHub 主页">
+            <!-- 链接：整卡可点（快捷方式样式） -->
+            <settings:SettingsCard Header="AlphaFishTech" Description="工作室 GitHub 主页"
+                                   IsClickEnabled="True" Click="OpenAuthorGit_Click"
+                                   ActionIcon="{StaticResource SettingsCardChevron}">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE71B;" />
                 </settings:SettingsCard.HeaderIcon>
-                <Button Content="访问" Padding="14,6" CornerRadius="8" Click="OpenAuthorGit_Click" />
             </settings:SettingsCard>
-            <settings:SettingsCard Header="FishPaper" Description="项目开源仓库">
+            <settings:SettingsCard Header="FishPaper" Description="项目开源仓库"
+                                   IsClickEnabled="True" Click="OpenProjectGit_Click"
+                                   ActionIcon="{StaticResource SettingsCardChevron}">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8DA;" />
                 </settings:SettingsCard.HeaderIcon>
-                <Button Content="访问" Padding="14,6" CornerRadius="8" Click="OpenProjectGit_Click" />
             </settings:SettingsCard>
 
             <!-- 开源引用 -->
@@ -82,11 +90,12 @@
             </settings:SettingsExpander>
 
             <!-- 反馈 -->
-            <settings:SettingsCard Header="报告问题" Description="在 GitHub Issues 中提交问题">
+            <settings:SettingsCard Header="报告问题" Description="在 GitHub Issues 中提交问题"
+                                   IsClickEnabled="True" Click="OpenProjectGit_Click"
+                                   ActionIcon="{StaticResource SettingsCardChevron}">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE7BC;" />
                 </settings:SettingsCard.HeaderIcon>
-                <Button Content="提交" Padding="14,6" CornerRadius="8" Click="OpenProjectGit_Click" />
             </settings:SettingsCard>
 
         </StackPanel>

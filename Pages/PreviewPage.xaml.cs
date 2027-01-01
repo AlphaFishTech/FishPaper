@@ -97,6 +97,35 @@ namespace FishPaper.Pages
             catch { }
         }
 
+        /// <summary>单击缩略图：弹出 720P 大图预览。</summary>
+        private async void PreviewGridView_ItemClick(object sender, ItemClickEventArgs e)
+        {
+            try
+            {
+                if (e.ClickedItem is not WallpaperItem item) return;
+                // 归档 URL 为 UHD 后缀，预览用 720P（1920x1080）
+                var previewUrl = item.Url.Replace("_UHD.jpg", "_1920x1080.jpg", StringComparison.OrdinalIgnoreCase);
+
+                var img = new Microsoft.UI.Xaml.Controls.Image
+                {
+                    Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(previewUrl)),
+                    MaxHeight = 540,
+                    MinWidth = 500,
+                    Stretch = Microsoft.UI.Xaml.Media.Stretch.Uniform
+                };
+                var dlg = new ContentDialog
+                {
+                    XamlRoot = this.XamlRoot,
+                    Title = string.IsNullOrEmpty(item.Date) ? (string.IsNullOrEmpty(item.Title) ? "壁纸预览" : item.Title) : $"{item.Date}  {item.Title}",
+                    Content = img,
+                    CloseButtonText = "关闭",
+                    DefaultButton = ContentDialogButton.Close
+                };
+                await dlg.ShowAsync();
+            }
+            catch { }
+        }
+
         private void PreviewGridView_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
         {
             try

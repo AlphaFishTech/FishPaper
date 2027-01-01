@@ -20,6 +20,43 @@ namespace FishPaper.Pages
         {
             this.InitializeComponent();
             Loaded += TodayPage_Loaded;
+            // 窗口/页面尺寸变化时，分辨率指示器位置需要动态重算
+            SizeChanged += (_, __) => { _indicatorRetries = 0; RecalcSelIndicator(); };
+            SegGrid.SizeChanged += (_, __) => { _indicatorRetries = 0; RecalcSelIndicator(); };
+        }
+
+        /// <summary>图片解码完成后淡入显示，避免渐进加载的"上缩"观感。</summary>
+        private void MainImage_ImageOpened(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                PlaceholderText.Visibility = Visibility.Collapsed;
+                MainImage.Opacity = 1;
+            }
+            catch { }
+        }
+
+        /// <summary>当前默认预览分辨率后缀（配置 preview_resolution，默认 720P）。</summary>
+        private string DefaultSuffix()
+        {
+            var res = AppData.Config.TryGetValue("preview_resolution", out var dr) ? dr : "720";
+            return res switch
+            {
+                "1080" => "_1920x1080.jpg",
+                "UHD" => "_UHD.jpg",
+                _ => "_1280x720.jpg"
+            };
+        }
+
+        private Microsoft.UI.Xaml.Controls.Button DefaultButton()
+        {
+            var res = AppData.Config.TryGetValue("preview_resolution", out var dr) ? dr : "720";
+            return res switch
+            {
+                "1080" => Btn1080,
+                "UHD" => BtnUHD,
+                _ => Btn720
+            };
         }
 
         private void TodayPage_Loaded(object sender, RoutedEventArgs e)
@@ -47,15 +84,15 @@ namespace FishPaper.Pages
 
                     if (!string.IsNullOrEmpty(urlBase))
                     {
-                        var res = AppData.Config.TryGetValue("default_resolution", out var dr) ? dr : "UHD";
-                        var suffix = res == "720" || res.Equals("720p", StringComparison.OrdinalIgnoreCase) ? "_1280x720.jpg"
-                            : res == "1080" ? "_1920x1080.jpg" : "_UHD.jpg";
+                        // 默认预览清晰度由设置决定（默认 720P，可改）
+                        var suffix = DefaultSuffix();
                         var full = BingApi.BuildImageUrl(urlBase, suffix);
 
                         DispatcherQueue.TryEnqueue(() =>
                         {
                             try
                             {
+                                MainImage.Opacity = 0;
                                 MainImage.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(full));
                                 ImageTitle.Text = title ?? string.Empty;
                             }
@@ -64,8 +101,13 @@ namespace FishPaper.Pages
                     }
                 }
 
-                // 初始化分段选择器位置
-                DispatcherQueue.TryEnqueue(() => RecalcSelIndicator());
+                // 初始化分段选择器位置（按配置的默认分辨率选中对应项）
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    var target = DefaultButton();
+                    if (target != null) MoveSelToButton(target);
+                    RecalcSelIndicator();
+                });
             }
             catch { }
         }
@@ -75,7 +117,14 @@ namespace FishPaper.Pages
             try
             {
                 var btn = sender as Button;
-                if (btn != null) MoveSelToButton(btn);
+                if (btn != null)
+                {
+                    MoveSelToButton(btn);
+                    // 记忆预览分辨率选择
+                    var res = btn.Name == "Btn720" ? "720" : btn.Name == "Btn1080" ? "1080" : "UHD";
+                    AppData.Config["preview_resolution"] = res;
+                    MainWindow.Instance?.SaveConfig();
+                }
 
                 string suffix = "_UHD.jpg";
                 if (btn?.Name == "Btn720") suffix = "_1280x720.jpg";
@@ -104,7 +153,8 @@ namespace FishPaper.Pages
                 if (!string.IsNullOrEmpty(urlBase))
                 {
                     var full = BingApi.BuildImageUrl(urlBase, suffix);
-                    MainImage.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(full));
+                    MainImage.Opacity = 0;
+                                MainImage.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(full));
                     if (!string.IsNullOrEmpty(title))
                         ImageTitle.Text = title;
                 }
