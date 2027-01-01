@@ -22,9 +22,27 @@ namespace FishPaper
             string exeDir = Path.GetDirectoryName(exePath) ?? "";
             string logPath = Path.Combine(exeDir, "error.log");
 
+            // 单实例保护：已有实例时激活其窗口并直接退出
+            using var mutex = new Mutex(true, @"Global\FishPaper_SingleInstance", out bool createdNew);
+            if (!createdNew)
+            {
+                WriteLog(logPath, "Another instance detected; activating its window and exiting.");
+                var existing = NativeMethods.FindWindow(null, "FishPaper");
+                if (existing != IntPtr.Zero)
+                {
+                    NativeMethods.ShowWindow(existing, NativeMethods.SW_SHOW);
+                    NativeMethods.ShowWindow(existing, NativeMethods.SW_RESTORE);
+                    NativeMethods.SetForegroundWindow(existing);
+                }
+                return;
+            }
+
             try
             {
                 WriteLog(logPath, "Starting FishPaper...");
+
+                // 保持互斥体存活直到进程退出
+                GC.KeepAlive(mutex);
 
                 Bootstrap.TryInitialize(0x00020003, out int hresult);
                 WriteLog(logPath, $"Bootstrap.TryInitialize returned: hresult=0x{hresult:X8}");

@@ -1,15 +1,12 @@
 using System;
 using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Media;
 
 namespace FishPaper
 {
     /// <summary>
-    /// 管理系统托盘图标、右键菜单（WinUI3 MenuFlyout）与窗口显示/隐藏行为。
-    /// 托盘图标使用 Win32 Shell_NotifyIcon API，右键菜单使用 WinUI3 原生 MenuFlyout。
+    /// 管理系统托盘图标、右键菜单（Win32 TrackPopupMenu）与窗口显示/隐藏行为。
+    /// 左键单击：显示主窗口；右键：弹出深色 Fluent 托盘菜单（显示软件 / 关闭软件）。
     /// </summary>
     public sealed class TrayManager : IDisposable
     {
@@ -19,12 +16,14 @@ namespace FishPaper
         private bool _disposed;
         private uint _callbackMessage;
         private IntPtr _hIcon = IntPtr.Zero;
+        private IntPtr _menuHandle = IntPtr.Zero;
 
         private SUBCLASSPROC? _subclassProc;
         private const uint SUBCLASS_ID = 1001;
 
-        private MenuFlyout? _menuFlyout;
-        private bool _hideWindowAfterMenuClose = false;
+        // 菜单项 ID
+        private const uint MenuShowId = 2001;
+        private const uint MenuExitId = 2002;
 
         public event EventHandler? ShowRequested;
         public event EventHandler? ExitRequested;
@@ -39,6 +38,14 @@ namespace FishPaper
         {
             try
             {
+                // uxtheme 未公开 API：让 Win32 菜单强制深色（Win11 下自动获得圆角 Fluent 视觉）
+                SetPreferredAppMode(PreferredAppMode.ForceDark);
+                FlushMenuThemes();
+            }
+            catch { }
+
+            try
+            {
                 _windowHandle = WinRT.Interop.WindowNative.GetWindowHandle(_window);
             }
             catch { }
@@ -46,7 +53,8 @@ namespace FishPaper
             if (_windowHandle == IntPtr.Zero)
                 return;
 
-            _callbackMessage = RegisterWindowMessage("FishPaper_TrayCallback_" + Guid.NewGuid().ToString("N"));
+            // 固定字符串注册：同一 session 内消息 ID 稳定，便于外部诊断工具投递消息
+            _callbackMessage = RegisterWindowMessage("FishPaperTrayCallback");
 
             LoadAppIcon();
 
@@ -114,7 +122,7 @@ namespace FishPaper
             if (_hIcon == IntPtr.Zero)
                 return;
 
-            var tip = (GetString("TrayTooltip") ?? "Bing Wallpaper");
+            var tip = "FishPaper";
             if (tip.Length > 127) tip = tip[..127];
 
             var nid = new NOTIFYICONDATAW
@@ -174,7 +182,7 @@ namespace FishPaper
                 return;
 
             if (_callbackMessage == 0)
-                _callbackMessage = RegisterWindowMessage("FishPaper_TrayCallback_" + Guid.NewGuid().ToString("N"));
+                _callbackMessage = RegisterWindowMessage("FishPaperTrayCallback");
 
             if (_hIcon == IntPtr.Zero)
                 LoadAppIcon();
@@ -189,90 +197,35 @@ namespace FishPaper
         }
 
         /// <summary>
-        /// 显示 WinUI3 MenuFlyout 托盘右键菜单。
+        /// 右键托盘弹出 Win32 菜单（显示软件 / 关闭软件）。
+        /// 使用 TrackPopupMenu(TPM_RETURNCMD) —— 托盘菜单的标准实现；
+        /// 配合 SetPreferredAppMode(ForceDark) 在 Win11 上呈现深色圆角 Fluent 视觉。
         /// </summary>
-        public void ShowContextMenu()
+        private void ShowContextMenu()
         {
             try
             {
-                _window.DispatcherQueue.TryEnqueue(() =>
+                GetCursorPos(out var pt);
+
+                // 托盘菜单黄金规则：先 SetForegroundWindow，否则点击菜单外区域菜单不会消失
+                SetForegroundWindow(_windowHandle);
+
+                if (_menuHandle == IntPtr.Zero)
                 {
-                    try
-                    {
-                        GetCursorPos(out POINT cursorPt);
+                    _menuHandle = CreatePopupMenu();
+                    AppendMenu(_menuHandle, MF_STRING, MenuShowId, "显示软件");
+                    AppendMenu(_menuHandle, MF_STRING, MenuExitId, "关闭软件");
+                }
 
-                        // 用 ClientToScreen 获取客户区原点的屏幕坐标，再反推相对坐标
-                        // 比 ScreenToClient 更可靠（窗口隐藏/最小化时也能正确计算）
-                        var clientOrigin = new POINT { X = 0, Y = 0 };
-                        ClientToScreen(_windowHandle, ref clientOrigin);
+                var chosen = TrackPopupMenu(_menuHandle,
+                    TPM_RIGHTBUTTON | TPM_RETURNCMD, pt.X, pt.Y, 0, _windowHandle, IntPtr.Zero);
 
-                        var dpi = GetDpiForWindow(_windowHandle);
-                        var scale = dpi / 96.0;
-                        var x = (cursorPt.X - clientOrigin.X) / scale;
-                        var y = (cursorPt.Y - clientOrigin.Y) / scale;
-
-                        // 如果窗口隐藏，临时显示以承载 MenuFlyout
-                        var wasHidden = IsWindowVisible(_windowHandle) == 0;
-                        if (wasHidden)
-                        {
-                            ShowWindow(_windowHandle, SW_SHOWNOACTIVATE);
-                        }
-                        _hideWindowAfterMenuClose = wasHidden;
-
-                        var target = _window.Content as Microsoft.UI.Xaml.FrameworkElement;
-                        if (target != null)
-                        {
-                            EnsureMenuCreated();
-                            if (_menuFlyout == null || target.XamlRoot == null) return;
-
-                            // 在光标处弹出；托盘在屏幕底部，因此让菜单从光标处向上展开（TopEdgeAlignedLeft）
-                            var options = new FlyoutShowOptions
-                            {
-                                Position = new Windows.Foundation.Point(x, y),
-                                Placement = FlyoutPlacementMode.TopEdgeAlignedLeft,
-                                ShowMode = FlyoutShowMode.Standard
-                            };
-                            _menuFlyout.XamlRoot = target.XamlRoot;
-                            _menuFlyout.ShowAt(target, options);
-                        }
-                    }
-                    catch { }
-                });
+                if (chosen == (int)MenuShowId)
+                    ShowRequested?.Invoke(this, EventArgs.Empty);
+                else if (chosen == (int)MenuExitId)
+                    ExitRequested?.Invoke(this, EventArgs.Empty);
             }
             catch { }
-        }
-
-        private void EnsureMenuCreated()
-        {
-            if (_menuFlyout != null) return;
-
-            _menuFlyout = new MenuFlyout();
-
-            var showItem = new MenuFlyoutItem
-            {
-                Text = GetString("TrayShow") ?? "显示软件"
-            };
-            showItem.Click += (s, e) => ShowRequested?.Invoke(this, EventArgs.Empty);
-            _menuFlyout.Items.Add(showItem);
-
-            _menuFlyout.Items.Add(new MenuFlyoutSeparator());
-
-            var exitItem = new MenuFlyoutItem
-            {
-                Text = GetString("TrayExit") ?? "关闭软件"
-            };
-            exitItem.Click += (s, e) => ExitRequested?.Invoke(this, EventArgs.Empty);
-            _menuFlyout.Items.Add(exitItem);
-
-            // 只注册一次 Closed 事件：菜单关闭后按需隐藏窗口
-            _menuFlyout.Closed += (s, e) =>
-            {
-                if (_hideWindowAfterMenuClose)
-                {
-                    _hideWindowAfterMenuClose = false;
-                    try { ShowWindow(_windowHandle, SW_HIDE); } catch { }
-                }
-            };
         }
 
         public void HideToTray()
@@ -298,6 +251,12 @@ namespace FishPaper
 
             RemoveIcon();
 
+            if (_menuHandle != IntPtr.Zero)
+            {
+                try { DestroyMenu(_menuHandle); } catch { }
+                _menuHandle = IntPtr.Zero;
+            }
+
             if (_hIcon != IntPtr.Zero)
             {
                 DestroyIcon(_hIcon);
@@ -309,12 +268,6 @@ namespace FishPaper
                 try { RemoveWindowSubclass(_windowHandle, _subclassProc, SUBCLASS_ID); }
                 catch { }
             }
-        }
-
-        private static string GetString(string key)
-        {
-            try { return Strings.GetString(key); }
-            catch { return key; }
         }
 
         #region Win32 Structs & P/Invoke
@@ -364,13 +317,25 @@ namespace FishPaper
         private const int SW_HIDE = 0;
         private const int SW_SHOW = 5;
         private const int SW_RESTORE = 9;
-        private const int SW_SHOWNOACTIVATE = 4;
 
         private const int WM_LBUTTONUP = 0x0202;
         private const int WM_RBUTTONUP = 0x0205;
         private const int WM_DESTROY = 0x0002;
 
+        private const uint MF_STRING = 0x00000000;
+        private const uint TPM_RIGHTBUTTON = 0x0002;
+        private const uint TPM_RETURNCMD = 0x0100;
+
         private delegate IntPtr SUBCLASSPROC(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam, uint uIdSubclass, uint dwRefData);
+
+        // uxtheme 未公开 API：让 Win32 菜单跟随/强制深浅色（Win11 下自动获得圆角 Fluent 视觉）
+        private enum PreferredAppMode { Default = 0, AllowDark = 1, ForceDark = 2, ForceLight = 3 }
+
+        [DllImport("uxtheme.dll", EntryPoint = "#135")]
+        private static extern int SetPreferredAppMode(PreferredAppMode mode);
+
+        [DllImport("uxtheme.dll", EntryPoint = "#133")]
+        private static extern int FlushMenuThemes();
 
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
         private static extern bool Shell_NotifyIcon(uint dwMessage, ref NOTIFYICONDATAW lpData);
@@ -406,16 +371,16 @@ namespace FishPaper
         private static extern bool RemoveWindowSubclass(IntPtr hWnd, SUBCLASSPROC pfnSubclass, uint uIdSubclass);
 
         [DllImport("user32.dll")]
-        private static extern uint GetDpiForWindow(IntPtr hwnd);
+        private static extern IntPtr CreatePopupMenu();
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern bool AppendMenu(IntPtr hMenu, uint uFlags, UIntPtr uIDNewItem, string? lpNewItem);
 
         [DllImport("user32.dll")]
-        private static extern bool ScreenToClient(IntPtr hWnd, ref POINT lpPoint);
+        private static extern bool DestroyMenu(IntPtr hMenu);
 
         [DllImport("user32.dll")]
-        private static extern bool ClientToScreen(IntPtr hWnd, ref POINT lpPoint);
-
-        [DllImport("user32.dll")]
-        private static extern int IsWindowVisible(IntPtr hWnd);
+        private static extern int TrackPopupMenu(IntPtr hMenu, uint uFlags, int x, int y, int nReserved, IntPtr hWnd, IntPtr prcRect);
 
         #endregion
     }

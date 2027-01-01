@@ -45,6 +45,31 @@ Thread.Sleep(300);
 
 var screen = Screen.PrimaryScreen!.Bounds;
 
+// --- tray:left|right 模式：向窗口投递托盘回调消息（模拟点击托盘图标），全屏截图验证 ---
+if (args.Length > 2 && args[2].StartsWith("tray:"))
+{
+    var button = args[2][5..];
+    var trayHwnd = Win32.FindWindow(null, "FishPaper");
+    if (trayHwnd == IntPtr.Zero) { Console.WriteLine("Window 'FishPaper' not found"); return 1; }
+    var msgId = Win32.RegisterWindowMessage("FishPaperTrayCallback");
+    Console.WriteLine($"Callback message id: {msgId}");
+
+    // 鼠标移到固定位置（菜单将在此弹出）
+    Win32.SetCursorPos(700, 450);
+    Thread.Sleep(300);
+
+    var upMsg = button == "left" ? Win32.WM_LBUTTONUP : Win32.WM_RBUTTONUP;
+    Win32.PostMessage(trayHwnd, msgId, IntPtr.Zero, (IntPtr)upMsg);
+    Thread.Sleep(1800);
+    using var bmp = new Bitmap(screen.Width, screen.Height);
+    using (var g = Graphics.FromImage(bmp))
+        g.CopyFromScreen(screen.Location, Point.Empty, screen.Size);
+    var outFile = Path.Combine(outDir, $"tray-{button}.png");
+    bmp.Save(outFile, ImageFormat.Png);
+    Console.WriteLine($"Saved: {outFile}");
+    return 0;
+}
+
 Image CaptureWindow()
 {
     Win32.GetWindowRect(hwnd, out var rect);
@@ -120,6 +145,20 @@ internal static class Win32
     public const int SW_RESTORE = 9;
     public const uint MOUSEEVENTF_LEFTDOWN = 0x02;
     public const uint MOUSEEVENTF_LEFTUP = 0x04;
+    public const uint MOUSEEVENTF_RIGHTDOWN = 0x08;
+    public const uint MOUSEEVENTF_RIGHTUP = 0x10;
+
+    public const int WM_LBUTTONUP = 0x0202;
+    public const int WM_RBUTTONUP = 0x0205;
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern IntPtr FindWindow(string? lpClassName, string lpWindowName);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern uint RegisterWindowMessage(string lpString);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
     public static readonly IntPtr HWND_TOPMOST = new(-1);
     public static readonly IntPtr HWND_NOTOPMOST = new(-2);
     public const uint SWP_NOSIZE = 0x0001;
