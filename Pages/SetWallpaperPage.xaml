@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="FishPaper.Pages.SetWallpaperPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid>
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="LayoutStates">
+                <!-- 窗口足够大 / 最大化：预览在左，设置在右 -->
+                <VisualState x:Name="WideState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="1050" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="ContentGrid.ColumnSpacing" Value="24" />
+                        <Setter Target="ContentGrid.RowSpacing" Value="16" />
+                        <Setter Target="ColPreview.Width" Value="360" />
+                        <Setter Target="ColSettings.Width" Value="*" />
+                        <Setter Target="PreviewPanel.(Grid.Column)" Value="0" />
+                        <Setter Target="PreviewPanel.(Grid.Row)" Value="0" />
+                        <Setter Target="PreviewPanel.(Grid.ColumnSpan)" Value="1" />
+                        <Setter Target="PreviewPanel.(Grid.RowSpan)" Value="1" />
+                        <Setter Target="SettingsPanel.(Grid.Column)" Value="1" />
+                        <Setter Target="SettingsPanel.(Grid.Row)" Value="0" />
+                        <Setter Target="SettingsPanel.(Grid.ColumnSpan)" Value="1" />
+                        <Setter Target="SettingsPanel.(Grid.RowSpan)" Value="1" />
+                    </VisualState.Setters>
+                </VisualState>
+                <!-- 窗口较小时：预览在上，设置在下 -->
+                <VisualState x:Name="NarrowState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="0" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="ContentGrid.ColumnSpacing" Value="0" />
+                        <Setter Target="ContentGrid.RowSpacing" Value="16" />
+                        <Setter Target="ColPreview.Width" Value="*" />
+                        <Setter Target="ColSettings.Width" Value="*" />
+                        <Setter Target="PreviewPanel.(Grid.Column)" Value="0" />
+                        <Setter Target="PreviewPanel.(Grid.Row)" Value="0" />
+                        <Setter Target="PreviewPanel.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="PreviewPanel.(Grid.RowSpan)" Value="1" />
+                        <Setter Target="SettingsPanel.(Grid.Column)" Value="0" />
+                        <Setter Target="SettingsPanel.(Grid.Row)" Value="1" />
+                        <Setter Target="SettingsPanel.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="SettingsPanel.(Grid.RowSpan)" Value="1" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <!-- 隐藏的幻灯片目录输入框，保留供代码后台读写 -->
+        <TextBox x:Name="SlideshowFolderText" Visibility="Collapsed" />
+
+        <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollMode="Auto" VerticalScrollBarVisibility="Auto">
+            <StackPanel Padding="32,24,32,32" Spacing="24">
+
+                <!-- 页面标题 -->
+                <TextBlock Text="设置壁纸" FontSize="28" FontWeight="SemiBold"
+                           Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
+
+                <!-- 预览 + 设置：宽窗口左右排布，窄窗口上下排布（由 VisualState 切换） -->
+                <Grid x:Name="ContentGrid" ColumnSpacing="24" RowSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="ColPreview" Width="360" MinWidth="300" />
+                        <ColumnDefinition x:Name="ColSettings" Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 预览（今日必应壁纸） -->
+                    <Border x:Name="PreviewPanel" Grid.Column="0" Grid.Row="0" VerticalAlignment="Top" Height="200"
+                            CornerRadius="8"
+                            Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <Grid>
+                            <Image x:Name="PreviewImage" Stretch="Uniform" />
+                            <TextBlock x:Name="PreviewPlaceholder" Text="壁纸效果预览" FontSize="14"
+                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+
+                    <!-- 设置面板 -->
+                    <Border x:Name="SettingsPanel" Grid.Column="1" Grid.Row="0"
+                            Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="8" Padding="20" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                        <StackPanel Spacing="20">
+
+                            <!-- 播放设置 -->
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="播放设置" FontSize="13" FontWeight="Medium"
+                                           Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
+                                <RadioButtons x:Name="PlaybackModeGroup" SelectionChanged="PlaybackMode_SelectionChanged" MaxColumns="1">
+                                    <RadioButton Content="今日壁纸" Tag="Today" IsChecked="True" />
+                                    <RadioButton Content="幻灯片放映" Tag="Slideshow" />
+                                </RadioButtons>
+                            </StackPanel>
+
+                            <!-- 填充方式 -->
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="填充方式" FontSize="13" FontWeight="Medium"
+                                           Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
+                                <ComboBox x:Name="FillModeCombo" Width="260" SelectedIndex="0">
+                                    <ComboBoxItem x:Uid="FillFill" Tag="Fill" />
+                                    <ComboBoxItem x:Uid="FillFit" Tag="Fit" />
+                                    <ComboBoxItem x:Uid="FillStretch" Tag="Stretch" />
+                                    <ComboBoxItem x:Uid="FillTile" Tag="Tile" />
+                                    <ComboBoxItem x:Uid="FillCenter" Tag="Center" />
+                                    <ComboBoxItem x:Uid="FillSpan" Tag="Span" />
+                                </ComboBox>
+                            </StackPanel>
+
+                            <!-- 切换时间（仅幻灯片放映时可用） -->
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="切换时间" FontSize="13" FontWeight="Medium"
+                                           Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
+                                <ComboBox x:Name="SlideshowIntervalCombo" Width="260" SelectedIndex="1" IsEnabled="False">
+                                    <ComboBoxItem x:Uid="Interval1m" Tag="60" />
+                                    <ComboBoxItem x:Uid="Interval10m" Tag="600" />
+                                    <ComboBoxItem x:Uid="Interval30m" Tag="1800" />
+                                    <ComboBoxItem x:Uid="Interval1h" Tag="3600" />
+                                    <ComboBoxItem x:Uid="Interval6h" Tag="21600" />
+                                    <ComboBoxItem x:Uid="Interval1d" Tag="86400" />
+                                </ComboBox>
+                            </StackPanel>
+
+                            <!-- 是否乱序 -->
+                            <ToggleSwitch x:Name="ShuffleCheck" x:Uid="ShuffleChk" />
+
+                            <!-- 同时设置为锁屏壁纸 -->
+                            <CheckBox x:Name="LockScreenCheck" Content="同时设置为锁屏壁纸" FontSize="13"
+                                      Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
+
+                            <!-- 一键设置 -->
+                            <Button x:Uid="ApplySettingsBtn" Click="ApplySlideshowButton_Click" Width="260" Height="40"
+                                    Style="{ThemeResource AccentButtonStyle}" CornerRadius="8" />
+
+                            <TextBlock x:Name="SettingsStatusText" Margin="0,4,0,0" TextWrapping="Wrap" FontSize="12"
+                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>
