@@ -48,8 +48,10 @@
             <SplitView.Content>
                 <!-- 主内容 -->
                 <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
-                              VerticalScrollMode="Auto" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Padding="32,24,32,32" MaxWidth="720" Spacing="24">
+                              VerticalScrollMode="Auto" VerticalScrollBarVisibility="Auto"
+                              HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch">
+                    <StackPanel Padding="32,24,32,32" MaxWidth="720" HorizontalAlignment="Center" Spacing="24">
 
                         <!-- 页面标题 -->
                         <TextBlock Text="关于" FontSize="28" FontWeight="SemiBold"
