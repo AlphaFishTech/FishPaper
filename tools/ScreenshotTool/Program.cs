@@ -1,46 +1,46 @@
-// 操控 + 截屏 v2：按进程名找主窗口（PID 过滤），固定窗口位置后点击 + 逐页截图。
-// 用法: dotnet run --project tools/ScreenshotTool -- <outDir> <processName> <clickSeq> [waitMs]
-// 例:   dotnet run --project tools/ScreenshotTool -- screenshots FishPaper "95,106;95,143;95,180;95,216;95,588" 2500
+// 操控 + 截屏 v3：FlaUI(UIA) 按控件名精确点击导航项 + 截图。
+// 用法: dotnet run --project tools/ScreenshotTool -- <outDir> <processName> <uia点击序列> [waitMs]
+// 点击序列元素： nav:设置壁纸   -> UIA 定位 NavigationViewItem 并点击中心
+//               click:95,212   -> 窗口内坐标点击
+//               shot:xxx.png   -> 仅截图
+// 例:   dotnet run --project tools/ScreenshotTool -- screenshots FishPaper "nav:下载壁纸;shot:dl.png;nav:壁纸预览;shot:preview.png" 3000
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
-using System.Text;
+using FlaUI.Core;
+using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Conditions;
+using FlaUI.Core.Definitions;
+using FlaUI.UIA3;
 
 if (args.Length < 2)
 {
-    Console.Error.WriteLine("Usage: ScreenshotTool <outDir> <processName> [clickSeq] [waitMs]");
+    Console.Error.WriteLine("Usage: ScreenshotTool <outDir> <processName> <actionSeq> [waitMs]");
     return 1;
 }
 var outDir = Path.GetFullPath(args[0]);
 var procName = args[1];
-var clicks = args.Length > 2 && !string.IsNullOrWhiteSpace(args[2])
+var actions = args.Length > 2 && !string.IsNullOrWhiteSpace(args[2])
     ? args[2].Split(';', StringSplitOptions.RemoveEmptyEntries)
-        .Select(s => s.Split(',')).Select(p => (int.Parse(p[0]), int.Parse(p[1]))).ToList()
-    : [];
-var waitMs = args.Length > 3 ? int.Parse(args[3]) : 2500;
+    : Array.Empty<string>();
+var waitMs = args.Length > 3 ? int.Parse(args[3]) : 3000;
 Directory.CreateDirectory(outDir);
 
-// --- 按进程名枚举窗口，取该进程可见的主窗口 ---
+// --- 找主窗口 ---
 var procs = Process.GetProcessesByName(procName)
-    .Where(p => !string.IsNullOrEmpty(p.MainWindowTitle) || p.MainWindowHandle != IntPtr.Zero)
-    .Select(p => p.MainWindowHandle)
-    .Where(h => h != IntPtr.Zero)
+    .Where(p => p.MainWindowHandle != IntPtr.Zero)
     .ToList();
-if (procs.Count == 0) { Console.Error.WriteLine($"No main window for process '{procName}'"); return 1; }
-var hwnd = procs[0];
-Win32.GetWindowRect(hwnd, out var r0);
-Console.WriteLine($"Main window: {r0.Left},{r0.Top} {r0.Right - r0.Left}x{r0.Bottom - r0.Top}");
+if (procs.Count == 0) { Console.Error.WriteLine($"No process '{procName}'"); return 1; }
+var hwnd = procs[0].MainWindowHandle;
+Console.WriteLine($"Attached to PID {procs[0].Id}");
 
-// --- 固定窗口到屏幕左上角，杜绝漂移 ---
+// --- 固定窗口位置 ---
 Win32.ShowWindow(hwnd, Win32.SW_RESTORE);
-Win32.SetWindowPos(hwnd, Win32.HWND_TOPMOST, 50, 50, 0, 0,
-    Win32.SWP_NOSIZE | Win32.SWP_SHOWWINDOW);
+Win32.SetWindowPos(hwnd, Win32.HWND_TOPMOST, 50, 50, 0, 0, Win32.SWP_NOSIZE | Win32.SWP_SHOWWINDOW);
 Win32.SetForegroundWindow(hwnd);
 Thread.Sleep(900);
-// 置顶完成后取消 topmost，避免盖住其他提示
-Win32.SetWindowPos(hwnd, Win32.HWND_NOTOPMOST, 50, 50, 0, 0,
-    Win32.SWP_NOSIZE | Win32.SWP_SHOWWINDOW);
+Win32.SetWindowPos(hwnd, Win32.HWND_NOTOPMOST, 50, 50, 0, 0, Win32.SWP_NOSIZE | Win32.SWP_SHOWWINDOW);
 Thread.Sleep(300);
 
 var screen = Screen.PrimaryScreen!.Bounds;
@@ -56,10 +56,29 @@ Image CaptureWindow()
     return bmp.Clone(r, bmp.PixelFormat);
 }
 
-void Click(int inX, int inY)
+void Shot(string name)
 {
-    Win32.GetWindowRect(hwnd, out var rect);
-    Win32.SetCursorPos(rect.Left + inX, rect.Top + inY);
+    using var shot = CaptureWindow();
+    shot.Save(Path.Combine(outDir, name), ImageFormat.Png);
+    Console.WriteLine($"  shot -> {name}");
+}
+
+using var automation = new UIA3Automation();
+var app = FlaUI.Core.Application.Attach(procs[0].Id);
+var window = app.GetMainWindow(automation);
+var cf = new ConditionFactory(new UIA3PropertyLibrary());
+
+void UiaClick(string name)
+{
+    var el = window.FindFirstDescendant(cf => cf.ByText(name));
+    if (el == null)
+    {
+        Console.WriteLine($"  UIA element '{name}' not found");
+        return;
+    }
+    var rect = el.BoundingRectangle;
+    Console.WriteLine($"  UIA '{name}' rect: {rect.X},{rect.Y} {rect.Width}x{rect.Height}");
+    Win32.SetCursorPos((int)(rect.X + rect.Width / 2), (int)(rect.Y + rect.Height / 2));
     Thread.Sleep(150);
     Win32.mouse_event(Win32.MOUSEEVENTF_LEFTDOWN, 0, 0, 0, UIntPtr.Zero);
     Thread.Sleep(70);
@@ -67,16 +86,33 @@ void Click(int inX, int inY)
 }
 
 int n = 0;
-foreach (var (x, y) in clicks)
+foreach (var action in actions)
 {
-    Click(x, y);
-    Thread.Sleep(waitMs);
-    using var shot = CaptureWindow();
-    var file = Path.Combine(outDir, $"page{n++}.png");
-    shot.Save(file, ImageFormat.Png);
-    Console.WriteLine($"Clicked ({x},{y}) -> {file}");
+    if (action.StartsWith("nav:"))
+    {
+        UiaClick(action[4..]);
+        Thread.Sleep(waitMs);
+        Shot($"page{n++}.png");
+    }
+    else if (action.StartsWith("click:"))
+    {
+        var p = action[6..].Split(',');
+        Win32.GetWindowRect(hwnd, out var rect);
+        Win32.SetCursorPos(rect.Left + int.Parse(p[0]), rect.Top + int.Parse(p[1]));
+        Thread.Sleep(150);
+        Win32.mouse_event(Win32.MOUSEEVENTF_LEFTDOWN, 0, 0, 0, UIntPtr.Zero);
+        Thread.Sleep(70);
+        Win32.mouse_event(Win32.MOUSEEVENTF_LEFTUP, 0, 0, 0, UIntPtr.Zero);
+        Thread.Sleep(waitMs);
+        Shot($"page{n++}.png");
+    }
+    else if (action.StartsWith("shot:"))
+    {
+        Shot(action[5..]);
+    }
 }
 
+app.Dispose();
 return 0;
 
 internal static class Win32

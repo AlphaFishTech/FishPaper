@@ -143,7 +143,7 @@ namespace FishPaper.Pages
                 bool shuffle = ShuffleCheck.IsOn;
                 string fillMode = "Fill";
                 if (FillModeCombo.SelectedItem is ComboBoxItem fci) fillMode = fci.Tag?.ToString() ?? "Fill";
-                bool lockScreen = LockScreenCheck?.IsChecked == true;
+                bool lockScreen = LockScreenCheck?.IsOn == true;
 
                 bool isSlideshow = PlaybackModeGroup != null && PlaybackModeGroup.SelectedIndex == 1;
 

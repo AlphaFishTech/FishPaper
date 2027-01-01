@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:settings="using:CommunityToolkit.WinUI.Controls"
     mc:Ignorable="d">
 
     <Grid>
@@ -90,63 +91,70 @@
                     </Border>
 
                     <!-- 设置面板 -->
-                    <Border x:Name="SettingsPanel" Grid.Column="1" Grid.Row="0"
-                            Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="8" Padding="20" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                        <StackPanel Spacing="20">
+                    <StackPanel x:Name="SettingsPanel" Grid.Column="1" Grid.Row="0" Spacing="4">
 
-                            <!-- 播放设置 -->
-                            <StackPanel Spacing="8">
-                                <TextBlock Text="播放设置" FontSize="13" FontWeight="Medium"
-                                           Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
-                                <RadioButtons x:Name="PlaybackModeGroup" SelectionChanged="PlaybackMode_SelectionChanged" MaxColumns="1">
-                                    <RadioButton Content="今日壁纸" Tag="Today" IsChecked="True" />
-                                    <RadioButton Content="幻灯片放映" Tag="Slideshow" />
-                                </RadioButtons>
-                            </StackPanel>
+                        <!-- 播放设置 -->
+                        <TextBlock Text="播放设置" FontSize="13" FontWeight="Medium"
+                                   Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}"
+                                   Margin="4,0,0,8" />
+                        <RadioButtons x:Name="PlaybackModeGroup" SelectionChanged="PlaybackMode_SelectionChanged" MaxColumns="1" Margin="4,0,0,12">
+                            <RadioButton Content="今日壁纸" Tag="Today" IsChecked="True" />
+                            <RadioButton Content="幻灯片放映" Tag="Slideshow" />
+                        </RadioButtons>
 
-                            <!-- 填充方式 -->
-                            <StackPanel Spacing="8">
-                                <TextBlock Text="填充方式" FontSize="13" FontWeight="Medium"
-                                           Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
-                                <ComboBox x:Name="FillModeCombo" Width="260" SelectedIndex="0">
-                                    <ComboBoxItem x:Uid="FillFill" Tag="Fill" />
-                                    <ComboBoxItem x:Uid="FillFit" Tag="Fit" />
-                                    <ComboBoxItem x:Uid="FillStretch" Tag="Stretch" />
-                                    <ComboBoxItem x:Uid="FillTile" Tag="Tile" />
-                                    <ComboBoxItem x:Uid="FillCenter" Tag="Center" />
-                                    <ComboBoxItem x:Uid="FillSpan" Tag="Span" />
-                                </ComboBox>
-                            </StackPanel>
+                        <settings:SettingsCard Header="填充方式" Description="壁纸铺展方式">
+                            <settings:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xE8A9;" />
+                            </settings:SettingsCard.HeaderIcon>
+                            <ComboBox x:Name="FillModeCombo" Width="200" SelectedIndex="0">
+                                <ComboBoxItem x:Uid="FillFill" Tag="Fill" />
+                                <ComboBoxItem x:Uid="FillFit" Tag="Fit" />
+                                <ComboBoxItem x:Uid="FillStretch" Tag="Stretch" />
+                                <ComboBoxItem x:Uid="FillTile" Tag="Tile" />
+                                <ComboBoxItem x:Uid="FillCenter" Tag="Center" />
+                                <ComboBoxItem x:Uid="FillSpan" Tag="Span" />
+                            </ComboBox>
+                        </settings:SettingsCard>
 
-                            <!-- 切换时间（仅幻灯片放映时可用） -->
-                            <StackPanel Spacing="8">
-                                <TextBlock Text="切换时间" FontSize="13" FontWeight="Medium"
-                                           Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
-                                <ComboBox x:Name="SlideshowIntervalCombo" Width="260" SelectedIndex="1" IsEnabled="False">
-                                    <ComboBoxItem x:Uid="Interval1m" Tag="60" />
-                                    <ComboBoxItem x:Uid="Interval10m" Tag="600" />
-                                    <ComboBoxItem x:Uid="Interval30m" Tag="1800" />
-                                    <ComboBoxItem x:Uid="Interval1h" Tag="3600" />
-                                    <ComboBoxItem x:Uid="Interval6h" Tag="21600" />
-                                    <ComboBoxItem x:Uid="Interval1d" Tag="86400" />
-                                </ComboBox>
-                            </StackPanel>
+                        <settings:SettingsCard Header="切换时间" Description="仅幻灯片放映模式可用，与系统设置同步">
+                            <settings:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xEC92;" />
+                            </settings:SettingsCard.HeaderIcon>
+                            <ComboBox x:Name="SlideshowIntervalCombo" Width="200" SelectedIndex="1" IsEnabled="False">
+                                <ComboBoxItem x:Uid="Interval1m" Tag="60" />
+                                <ComboBoxItem x:Uid="Interval10m" Tag="600" />
+                                <ComboBoxItem x:Uid="Interval30m" Tag="1800" />
+                                <ComboBoxItem x:Uid="Interval1h" Tag="3600" />
+                                <ComboBoxItem x:Uid="Interval6h" Tag="21600" />
+                                <ComboBoxItem x:Uid="Interval1d" Tag="86400" />
+                            </ComboBox>
+                        </settings:SettingsCard>
 
-                            <!-- 是否乱序 -->
-                            <ToggleSwitch x:Name="ShuffleCheck" x:Uid="ShuffleChk" />
+                        <settings:SettingsCard Header="随机播放" Description="幻灯片乱序轮播">
+                            <settings:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xE8B2;" />
+                            </settings:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="ShuffleCheck" OnContent="" OffContent="" Margin="0,-4,0,-4" />
+                        </settings:SettingsCard>
 
-                            <!-- 同时设置为锁屏壁纸 -->
-                            <CheckBox x:Name="LockScreenCheck" Content="同时设置为锁屏壁纸" FontSize="13"
-                                      Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
+                        <settings:SettingsCard Header="锁屏壁纸" Description="同时设置为锁屏壁纸">
+                            <settings:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xE8B9;" />
+                            </settings:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="LockScreenCheck" OnContent="" OffContent="" Margin="0,-4,0,-4" />
+                        </settings:SettingsCard>
 
-                            <!-- 一键设置 -->
-                            <Button x:Uid="ApplySettingsBtn" Click="ApplySlideshowButton_Click" Width="260" Height="40"
+                        <settings:SettingsCard Header="一键设置" Description="应用以上全部设置">
+                            <settings:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xE74E;" />
+                            </settings:SettingsCard.HeaderIcon>
+                            <Button x:Uid="ApplySettingsBtn" Click="ApplySlideshowButton_Click" MinWidth="140" Height="36"
                                     Style="{ThemeResource AccentButtonStyle}" CornerRadius="8" />
+                        </settings:SettingsCard>
 
-                            <TextBlock x:Name="SettingsStatusText" Margin="0,4,0,0" TextWrapping="Wrap" FontSize="12"
-                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
-                        </StackPanel>
-                    </Border>
+                        <TextBlock x:Name="SettingsStatusText" Margin="4,12,0,0" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                    </StackPanel>
                 </Grid>
             </StackPanel>
         </ScrollViewer>

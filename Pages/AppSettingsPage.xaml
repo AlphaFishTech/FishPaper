@@ -5,102 +5,67 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:settings="using:CommunityToolkit.WinUI.Controls"
     mc:Ignorable="d">
-
-    <Page.Resources>
-        <Style x:Key="SettingsCard" TargetType="Border">
-            <Setter Property="Background" Value="{ThemeResource LayerFillColorDefaultBrush}" />
-            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="20" />
-            <Setter Property="Margin" Value="0,0,0,12" />
-        </Style>
-        <Style x:Key="SettingsHeaderText" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Margin" Value="0,16,0,8" />
-        </Style>
-        <Style x:Key="SettingsDescription" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
-            <Setter Property="Margin" Value="0,2,0,0" />
-        </Style>
-        <Style x:Key="SettingsItemTitle" TargetType="TextBlock">
-            <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="FontSize" Value="13" />
-        </Style>
-    </Page.Resources>
 
     <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
                   VerticalScrollMode="Auto" VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="32,24,32,32" MaxWidth="720" Spacing="20">
+        <StackPanel MaxWidth="1000" HorizontalAlignment="Stretch" Spacing="4" Padding="28,20,28,32">
 
             <!-- 页面标题 -->
-            <TextBlock x:Uid="AppSettingsPageTitle" FontSize="28" FontWeight="SemiBold"
-                       Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
+            <TextBlock Text="软件设置" FontSize="28" FontWeight="SemiBold"
+                       Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}"
+                       Margin="0,0,0,16" />
 
-            <!-- 常规 -->
-            <TextBlock Style="{StaticResource SettingsHeaderText}" Text="常规" />
-            <Border Style="{StaticResource SettingsCard}">
-                <StackPanel Spacing="12">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Style="{StaticResource SettingsItemTitle}" x:Uid="AutoStartChk" />
-                            <TextBlock Style="{StaticResource SettingsDescription}" Text="开机时自动启动本软件" />
-                        </StackPanel>
-                        <ToggleSwitch x:Name="AutoStartCheck" Grid.Column="1" VerticalAlignment="Center" Toggled="AutoStartCheck_Toggled" />
-                    </Grid>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Style="{StaticResource SettingsItemTitle}" x:Uid="CloseBehaviorLabel" />
-                            <TextBlock Style="{StaticResource SettingsDescription}" Text="选择关闭窗口时的行为" />
-                        </StackPanel>
-                        <ComboBox x:Name="CloseBehaviorCombo" Grid.Column="1" VerticalAlignment="Center" Width="160" SelectedIndex="0" SelectionChanged="CloseBehaviorCombo_SelectionChanged">
+            <!-- ============ 常规 ============ -->
+            <settings:SettingsExpander Header="常规" Description="自启动与窗口关闭行为">
+                <settings:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE713;" />
+                </settings:SettingsExpander.HeaderIcon>
+                <settings:SettingsExpander.Items>
+                    <settings:SettingsCard Header="开机自启" Description="开机时自动启动本软件">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE7B8;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <ToggleSwitch x:Name="AutoStartCheck" OnContent="" OffContent=""
+                                      Toggled="AutoStartCheck_Toggled" Margin="0,-4,0,-4" />
+                    </settings:SettingsCard>
+                    <settings:SettingsCard Header="关闭行为" Description="选择关闭窗口时的行为">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8AB;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <ComboBox x:Name="CloseBehaviorCombo" Width="160" SelectedIndex="0"
+                                  SelectionChanged="CloseBehaviorCombo_SelectionChanged">
                             <ComboBoxItem x:Uid="CloseTray" Tag="Tray" />
                             <ComboBoxItem x:Uid="CloseExit" Tag="Exit" />
                         </ComboBox>
-                    </Grid>
-                </StackPanel>
-            </Border>
+                    </settings:SettingsCard>
+                </settings:SettingsExpander.Items>
+            </settings:SettingsExpander>
 
-            <!-- 外观 -->
-            <TextBlock Style="{StaticResource SettingsHeaderText}" Text="外观" />
-            <Border Style="{StaticResource SettingsCard}">
-                <StackPanel Spacing="12">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Style="{StaticResource SettingsItemTitle}" x:Uid="ThemeModeLabel" />
-                            <TextBlock Style="{StaticResource SettingsDescription}" Text="选择应用主题" />
-                        </StackPanel>
-                        <ComboBox x:Name="ThemeModeCombo" Grid.Column="1" VerticalAlignment="Center" Width="140" SelectedIndex="0" SelectionChanged="ThemeMode_SelectionChanged">
+            <!-- ============ 外观 ============ -->
+            <settings:SettingsExpander Header="外观" Description="主题、强调色与窗口背景">
+                <settings:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE790;" />
+                </settings:SettingsExpander.HeaderIcon>
+                <settings:SettingsExpander.Items>
+                    <settings:SettingsCard Header="主题模式" Description="选择应用主题">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE793;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <ComboBox x:Name="ThemeModeCombo" Width="160" SelectedIndex="0"
+                                  SelectionChanged="ThemeMode_SelectionChanged">
                             <ComboBoxItem x:Uid="ThemeSystem" Tag="System" />
                             <ComboBoxItem x:Uid="ThemeLight" Tag="Light" />
                             <ComboBoxItem x:Uid="ThemeDark" Tag="Dark" />
                         </ComboBox>
-                    </Grid>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Style="{StaticResource SettingsItemTitle}" x:Uid="ColorThemeLabel" />
-                            <TextBlock Style="{StaticResource SettingsDescription}" Text="选择应用强调色" />
-                        </StackPanel>
-                        <ComboBox x:Name="ColorThemeCombo" Grid.Column="1" VerticalAlignment="Center" Width="140" SelectedIndex="0" SelectionChanged="ColorTheme_SelectionChanged">
+                    </settings:SettingsCard>
+                    <settings:SettingsCard Header="颜色主题" Description="选择应用强调色，即时生效">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE790;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <ComboBox x:Name="ColorThemeCombo" Width="160" SelectedIndex="0"
+                                  SelectionChanged="ColorTheme_SelectionChanged">
                             <ComboBoxItem x:Uid="ColorSystem" Tag="System" />
                             <ComboBoxItem x:Uid="ColorBlue" Tag="Blue" />
                             <ComboBoxItem x:Uid="ColorGreen" Tag="Green" />
@@ -108,124 +73,106 @@
                             <ComboBoxItem x:Uid="ColorPurple" Tag="Purple" />
                             <ComboBoxItem x:Uid="ColorPink" Tag="Pink" />
                         </ComboBox>
-                    </Grid>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Style="{StaticResource SettingsItemTitle}" x:Uid="BackdropTypeLabel" />
-                            <TextBlock Style="{StaticResource SettingsDescription}" Text="选择窗口背景效果" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="12">
-                            <ComboBox x:Name="BackdropTypeCombo" Width="160" SelectedIndex="0" SelectionChanged="BackdropType_SelectionChanged">
+                    </settings:SettingsCard>
+                    <settings:SettingsCard Header="背景材质" Description="选择窗口背景效果">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE7F4;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <ComboBox x:Name="BackdropTypeCombo" Width="160" SelectedIndex="0"
+                                      SelectionChanged="BackdropType_SelectionChanged">
                                 <ComboBoxItem x:Uid="BackdropMica" Tag="Mica" />
                                 <ComboBoxItem x:Uid="BackdropAcrylic" Tag="Acrylic" />
                                 <ComboBoxItem x:Uid="BackdropNone" Tag="None" />
                             </ComboBox>
-                            <ToggleSwitch x:Name="TransparentBackgroundSwitch" x:Uid="TransparentBackgroundChk" Toggled="TransparentBackground_Toggled" />
+                            <ToggleSwitch x:Name="TransparentBackgroundSwitch" OnContent="" OffContent=""
+                                          Toggled="TransparentBackground_Toggled" Margin="0,-4,0,-4" />
                         </StackPanel>
-                    </Grid>
-                </StackPanel>
-            </Border>
+                    </settings:SettingsCard>
+                </settings:SettingsExpander.Items>
+            </settings:SettingsExpander>
 
-            <!-- 下载 -->
-            <TextBlock Style="{StaticResource SettingsHeaderText}" Text="下载" />
-            <Border Style="{StaticResource SettingsCard}">
-                <StackPanel Spacing="12">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Style="{StaticResource SettingsItemTitle}" x:Uid="DownloadThreadsLabel" />
-                            <TextBlock Style="{StaticResource SettingsDescription}" x:Uid="DownloadThreadsHint" />
-                        </StackPanel>
-                        <NumberBox x:Name="DownloadThreadsBox" Grid.Column="1" VerticalAlignment="Center" Minimum="1" Maximum="32" Value="4" Width="100" />
-                    </Grid>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Style="{StaticResource SettingsItemTitle}" x:Uid="ApiSourceLabel" />
-                            <TextBlock Style="{StaticResource SettingsDescription}" Text="选择壁纸数据来源" />
-                        </StackPanel>
-                        <ComboBox x:Name="ApiSourceCombo" Grid.Column="1" VerticalAlignment="Center" Width="320" SelectedIndex="0">
+            <!-- ============ 下载 ============ -->
+            <settings:SettingsExpander Header="下载" Description="线程数与数据源">
+                <settings:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE896;" />
+                </settings:SettingsExpander.HeaderIcon>
+                <settings:SettingsExpander.Items>
+                    <settings:SettingsCard Header="下载线程数" Description="同时下载的壁纸数量（1-32）">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8C8;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <NumberBox x:Name="DownloadThreadsBox" Minimum="1" Maximum="32" Value="4"
+                                   Width="120" SpinButtonPlacementMode="Compact" />
+                    </settings:SettingsCard>
+                    <settings:SettingsCard Header="壁纸数据源" Description="GitHub 源推荐；官网源仅备用">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8EA;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <ComboBox x:Name="ApiSourceCombo" Width="220" SelectedIndex="0">
                             <ComboBoxItem x:Uid="ApiBing" Tag="github" />
-                            <ComboBoxItem Content="————" IsEnabled="False" />
-                            <ComboBoxItem Content="官网源 8.163.103.106（不推荐，仅在 GitHub 源不可用时建议连接）" Tag="official" />
+                            <ComboBoxItem Content="官网源（不推荐，备用）" Tag="official" />
                         </ComboBox>
-                    </Grid>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Style="{StaticResource SettingsItemTitle}" x:Uid="DefaultListLabel" />
-                            <TextBlock Style="{StaticResource SettingsDescription}" Text="选择默认壁纸列表来源" />
-                        </StackPanel>
-                        <ComboBox x:Name="DefaultListCombo" Grid.Column="1" VerticalAlignment="Center" Width="220" SelectedIndex="0">
+                    </settings:SettingsCard>
+                    <settings:SettingsCard Header="默认列表来源" Description="选择默认壁纸列表">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8FD;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <ComboBox x:Name="DefaultListCombo" Width="220" SelectedIndex="0">
                             <ComboBoxItem x:Uid="ListLocal" Tag="local" />
-                            <ComboBoxItem Content="sdnet.page.gd" Tag="sdnet.page.gd" IsEnabled="False" />
-                            <ComboBoxItem Content="worldno1steve.github.io" Tag="worldno1steve.github.io" IsEnabled="False" />
-                            <ComboBoxItem Content="sdnet.pages.dev" Tag="sdnet.pages.dev" IsEnabled="False" />
                         </ComboBox>
-                    </Grid>
-                </StackPanel>
-            </Border>
+                    </settings:SettingsCard>
+                </settings:SettingsExpander.Items>
+            </settings:SettingsExpander>
 
-            <!-- 语言 -->
-            <TextBlock Style="{StaticResource SettingsHeaderText}" Text="语言" />
-            <Border Style="{StaticResource SettingsCard}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Style="{StaticResource SettingsItemTitle}" x:Uid="LanguageLabel" />
-                        <TextBlock Style="{StaticResource SettingsDescription}" Text="更改显示语言需重启应用" />
-                    </StackPanel>
-                    <ComboBox x:Name="LanguageCombo" Grid.Column="1" VerticalAlignment="Center" Width="220" SelectedIndex="0" SelectionChanged="LanguageCombo_SelectionChanged">
-                        <ComboBoxItem x:Uid="LangZhCN" Tag="zh-CN" />
-                        <ComboBoxItem x:Uid="LangZhHK" Tag="zh-HK" />
-                        <ComboBoxItem x:Uid="LangZhTW" Tag="zh-TW" />
-                        <ComboBoxItem x:Uid="LangEnUS" Tag="en-US" />
-                        <ComboBoxItem x:Uid="LangEnGB" Tag="en-GB" />
-                    </ComboBox>
-                </Grid>
-            </Border>
-            <TextBlock x:Name="LanguageRestartHint" Text="" Foreground="Orange" FontSize="12" Visibility="Collapsed" Margin="0,4,0,0" />
+            <!-- ============ 语言 ============ -->
+            <settings:SettingsCard Header="显示语言" Description="更改显示语言需重启应用">
+                <settings:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE8C1;" />
+                </settings:SettingsCard.HeaderIcon>
+                <ComboBox x:Name="LanguageCombo" Width="220" SelectedIndex="0"
+                          SelectionChanged="LanguageCombo_SelectionChanged">
+                    <ComboBoxItem x:Uid="LangZhCN" Tag="zh-CN" />
+                    <ComboBoxItem x:Uid="LangZhHK" Tag="zh-HK" />
+                    <ComboBoxItem x:Uid="LangZhTW" Tag="zh-TW" />
+                    <ComboBoxItem x:Uid="LangEnUS" Tag="en-US" />
+                    <ComboBoxItem x:Uid="LangEnGB" Tag="en-GB" />
+                </ComboBox>
+            </settings:SettingsCard>
+            <TextBlock x:Name="LanguageRestartHint" Text="语言将在下次启动时生效" FontSize="12"
+                       Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="Collapsed"
+                       Margin="56,0,0,4" />
 
-            <!-- 更新 -->
-            <TextBlock Style="{StaticResource SettingsHeaderText}" Text="更新" />
-            <Border Style="{StaticResource SettingsCard}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Style="{StaticResource SettingsItemTitle}" x:Uid="AutoUpdateListChk" />
-                        <TextBlock Style="{StaticResource SettingsDescription}" Text="每日从 GitHub 拉取并补充未分类壁纸" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="12">
-                        <ToggleSwitch x:Name="AutoUpdateListCheck" IsOn="True" />
-                        <Button x:Name="CheckUpdateNowBtn" x:Uid="CheckUpdateNowBtn" Padding="16,8" CornerRadius="8" Click="CheckUpdateNow_Click" />
-                    </StackPanel>
-                </Grid>
-            </Border>
+            <!-- ============ 更新 ============ -->
+            <settings:SettingsExpander Header="更新" Description="壁纸列表自动更新">
+                <settings:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE895;" />
+                </settings:SettingsExpander.HeaderIcon>
+                <settings:SettingsExpander.Items>
+                    <settings:SettingsCard Header="自动更新列表" Description="每日从远程源拉取最新壁纸列表">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8FB;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <ToggleSwitch x:Name="AutoUpdateListCheck" IsOn="True" OnContent="" OffContent=""
+                                      Margin="0,-4,0,-4" />
+                    </settings:SettingsCard>
+                    <settings:SettingsCard Header="立即检查更新" Description="手动拉取一次远程壁纸列表">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8C9;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <Button x:Name="CheckUpdateNowBtn" x:Uid="CheckUpdateNowBtn" Padding="16,8"
+                                CornerRadius="8" Click="CheckUpdateNow_Click" />
+                    </settings:SettingsCard>
+                </settings:SettingsExpander.Items>
+            </settings:SettingsExpander>
 
-            <!-- 保存按钮 -->
-            <Button x:Uid="SaveSettingsBtn" Click="SaveSoftwareSettings_Click" Width="160" Margin="0,8,0,0" HorizontalAlignment="Left" Padding="16,10"
-                    Style="{ThemeResource AccentButtonStyle}" CornerRadius="8" />
-            <TextBlock x:Name="AppSettingsStatusText" Margin="0,8,0,0" FontSize="12"
-                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+            <!-- ============ 保存 ============ -->
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,20,0,0">
+                <Button x:Uid="SaveSettingsBtn" Click="SaveSoftwareSettings_Click" Width="160" Height="36"
+                        Style="{ThemeResource AccentButtonStyle}" CornerRadius="8" />
+                <TextBlock x:Name="AppSettingsStatusText" VerticalAlignment="Center" FontSize="12"
+                           Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+            </StackPanel>
 
         </StackPanel>
     </ScrollViewer>

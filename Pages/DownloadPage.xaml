@@ -5,83 +5,110 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:settings="using:CommunityToolkit.WinUI.Controls"
     mc:Ignorable="d">
 
-    <Grid>
-        <!-- 隐藏的下载目录输入框，保留供代码后台读写 -->
-        <TextBox x:Name="DownloadFolderText" Visibility="Collapsed" />
+    <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollMode="Auto" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1000" HorizontalAlignment="Stretch" Spacing="4" Padding="28,20,28,32">
 
-        <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollMode="Auto" VerticalScrollBarVisibility="Auto">
-            <StackPanel Padding="32,24,32,32" MaxWidth="720" Spacing="20">
+            <!-- 页面标题 -->
+            <TextBlock Text="下载壁纸" FontSize="28" FontWeight="SemiBold"
+                       Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}"
+                       Margin="0,0,0,16" />
 
-                <!-- 页面标题 -->
-                <TextBlock Text="下载壁纸" FontSize="28" FontWeight="SemiBold"
-                           Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
-
-                <!-- 方向 / 比例 / 分辨率（对应设计稿 grid-cols-3 gap-4） -->
-                <Grid ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Grid.Column="0" Spacing="8">
-                        <TextBlock Text="方向：" FontSize="13" FontWeight="Medium"
-                                   Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
+            <!-- 屏幕适配 -->
+            <settings:SettingsExpander Header="屏幕适配" Description="选择方向、宽高比与分辨率">
+                <settings:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE7F4;" />
+                </settings:SettingsExpander.HeaderIcon>
+                <settings:SettingsExpander.Items>
+                    <settings:SettingsCard Header="方向" Description="横屏或竖屏">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE7FA;" />
+                        </settings:SettingsCard.HeaderIcon>
                         <ComboBox x:Name="OrientationCombo" Width="160" SelectedIndex="0">
                             <ComboBoxItem Content="横屏" Tag="landscape" />
                             <ComboBoxItem Content="竖屏" Tag="portrait" />
                         </ComboBox>
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="1" Spacing="8">
-                        <TextBlock Text="比例：" FontSize="13" FontWeight="Medium"
-                                   Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
-                        <ComboBox x:Name="AspectRatioCombo" Width="160" SelectionChanged="AspectRatioCombo_SelectionChanged" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="2" Spacing="8">
-                        <TextBlock Text="分辨率：" FontSize="13" FontWeight="Medium"
-                                   Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
+                    </settings:SettingsCard>
+                    <settings:SettingsCard Header="宽高比" Description="壁纸画面比例">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE7A8;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <ComboBox x:Name="AspectRatioCombo" Width="160"
+                                  SelectionChanged="AspectRatioCombo_SelectionChanged" />
+                    </settings:SettingsCard>
+                    <settings:SettingsCard Header="分辨率" Description="按比例自动列出可选分辨率">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE7C9;" />
+                        </settings:SettingsCard.HeaderIcon>
                         <ComboBox x:Name="ResolutionCombo" Width="160" />
-                    </StackPanel>
-                </Grid>
+                    </settings:SettingsCard>
+                </settings:SettingsExpander.Items>
+            </settings:SettingsExpander>
 
-                <!-- 历史日期卡片（对应设计稿 history date card） -->
-                <Border Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="8" Padding="20" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                    <StackPanel Spacing="12">
-                        <ToggleSwitch x:Name="DownloadHistoryCheck" x:Uid="DownloadHistoryChk" Toggled="DownloadHistoryCheck_Toggled" />
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="日期：" VerticalAlignment="Center" FontSize="13"
-                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+            <!-- 历史壁纸 -->
+            <settings:SettingsExpander Header="下载历史壁纸" Description="必应仅支持回溯最近 15 天">
+                <settings:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE823;" />
+                </settings:SettingsExpander.HeaderIcon>
+                <ToggleSwitch x:Name="DownloadHistoryCheck" OnContent="" OffContent=""
+                              Toggled="DownloadHistoryCheck_Toggled" Margin="0,-4,0,-4" />
+                <settings:SettingsExpander.Items>
+                    <settings:SettingsCard Header="日期" Description="选择要下载的历史日期">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8D5;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
                             <ComboBox x:Name="YearCombo" Width="90" IsEnabled="False" SelectionChanged="DatePart_SelectionChanged" />
                             <TextBlock Text="年" VerticalAlignment="Center" FontSize="13"
-                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="2,0,6,0" />
                             <ComboBox x:Name="MonthCombo" Width="70" IsEnabled="False" SelectionChanged="DatePart_SelectionChanged" />
                             <TextBlock Text="月" VerticalAlignment="Center" FontSize="13"
-                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="2,0,6,0" />
                             <ComboBox x:Name="DayCombo" Width="70" IsEnabled="False" SelectionChanged="DatePart_SelectionChanged" />
                             <TextBlock Text="日" VerticalAlignment="Center" FontSize="13"
-                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="2,0,0,0" />
                         </StackPanel>
-                    </StackPanel>
-                </Border>
+                    </settings:SettingsCard>
+                    <settings:SettingsCard Header="按屏幕推荐" Description="根据屏幕比例及分辨率推荐壁纸">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE7F4;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <ToggleSwitch x:Name="RecommendCheck" OnContent="" OffContent="" Margin="0,-4,0,-4" />
+                    </settings:SettingsCard>
+                </settings:SettingsExpander.Items>
+            </settings:SettingsExpander>
 
-                <!-- 根据屏幕比例及分辨率推荐壁纸 -->
-                <CheckBox x:Name="RecommendCheck" Content="根据屏幕比例及分辨率推荐壁纸" FontSize="13"
-                          Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
+            <!-- 下载目录 -->
+            <settings:SettingsCard Header="下载目录" Description="壁纸保存位置，回车确认修改">
+                <settings:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE8B7;" />
+                </settings:SettingsCard.HeaderIcon>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBox x:Name="DownloadFolderText" Width="280" KeyDown="DownloadFolderText_KeyDown" />
+                    <Button Content="浏览" Padding="14,6" CornerRadius="8" Click="OpenFolderPicker_Click" />
+                </StackPanel>
+            </settings:SettingsCard>
 
-                <!-- 下载按钮（对应设计稿 accent button） -->
-                <Button x:Uid="StartDownloadBtn" Click="StartDownloadButton_Click" Width="180" Height="40"
-                        Style="{ThemeResource AccentButtonStyle}" HorizontalAlignment="Left" CornerRadius="8" />
+            <!-- 开始下载 -->
+            <settings:SettingsCard Header="开始下载" Description="按当前设置从必应拉取壁纸">
+                <settings:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE896;" />
+                </settings:SettingsCard.HeaderIcon>
+                <Button x:Uid="StartDownloadBtn" Click="StartDownloadButton_Click" Width="140" Height="36"
+                        Style="{ThemeResource AccentButtonStyle}" CornerRadius="8" />
+            </settings:SettingsCard>
 
-                <!-- 下载状态（设计稿未体现，保留供代码后台输出日志） -->
-                <TextBox x:Name="DownloadStatusText" TextWrapping="Wrap" Margin="0,4,0,0" AcceptsReturn="True" IsReadOnly="True"
-                         ScrollViewer.VerticalScrollBarVisibility="Auto" Height="160"
-                         Header="下载状态" />
-            </StackPanel>
-        </ScrollViewer>
-    </Grid>
+            <!-- 下载状态 -->
+            <TextBlock Text="下载状态" FontSize="13" FontWeight="Medium"
+                       Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}"
+                       Margin="56,16,0,8" />
+            <TextBox x:Name="DownloadStatusText" TextWrapping="Wrap" AcceptsReturn="True" IsReadOnly="True"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto" Height="160"
+                     CornerRadius="8" Margin="56,0,0,0" />
+
+        </StackPanel>
+    </ScrollViewer>
 </Page>
