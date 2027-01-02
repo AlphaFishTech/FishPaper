@@ -42,10 +42,84 @@ namespace FishPaper
             InitializeComponent();
         }
 
+        /// <summary>从配置读取语言并应用到 MRT 资源体系与 .NET 取词。</summary>
+        private void ApplyLanguageFromConfig()
+        {
+            try
+            {
+                AppConfig.EnsureDirectories();
+                // 直接解析配置行：MainWindow.SaveConfig 写小写 language=，AppConfig.Load 只认
+                // PascalCase Language=（两套配置读写大小写不一致），这里两种都认
+                var lang = "";
+                var path = AppConfig.ConfigFilePath;
+                if (System.IO.File.Exists(path))
+                {
+                    foreach (var raw in System.IO.File.ReadAllLines(path, Encoding.UTF8))
+                    {
+                        var line = raw.Trim();
+                        var eq = line.IndexOf('=');
+                        if (eq <= 0) continue;
+                        if (line[..eq].Trim().Equals("language", StringComparison.OrdinalIgnoreCase))
+                        {
+                            lang = line[(eq + 1)..].Trim();
+                            break;
+                        }
+                    }
+                }
+                if (string.IsNullOrWhiteSpace(lang) || lang == "auto") lang = AppConfig.DetectSystemLanguage();
+
+                // MRT 资源（x:Uid）：旧命名空间 Windows.Globalization.ApplicationLanguages 在
+                // unpackaged 应用必然抛 E_ILLEGAL_METHOD_CALL（需 package identity，已知限制）。
+                // 必须用 WindowsAppSDK 1.6+ 的 Microsoft.Windows.Globalization.ApplicationLanguages。
+                // unpackaged 应用该设置不跨会话持久化，因此每次启动都从配置应用。
+                try
+                {
+                    Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = lang;
+                    LogLanguage($"PrimaryLanguageOverride set to '{lang}'");
+                }
+                catch (Exception ex)
+                {
+                    LogLanguage($"PrimaryLanguageOverride FAILED: {ex.Message}");
+                }
+
+                // .NET 代码取词（Strings.GetString）
+                try { Strings.Culture = new System.Globalization.CultureInfo(lang); } catch { }
+
+                // 立即验证：MRT 取一个 x:Uid 字符串，确认语言是否生效
+                try
+                {
+                    var loader = new Microsoft.Windows.ApplicationModel.Resources.ResourceLoader();
+                    LogLanguage($"MRT check NavToday/Content = '{loader.GetString("NavToday/Content")}'");
+                }
+                catch (Exception ex)
+                {
+                    LogLanguage($"MRT ResourceLoader check FAILED: {ex.Message}");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogLanguage($"ApplyLanguageFromConfig FAILED: {ex.Message}");
+            }
+        }
+
+        private static void LogLanguage(string message)
+        {
+            try
+            {
+                System.IO.File.AppendAllText(
+                    System.IO.Path.Combine(AppContext.BaseDirectory, "error.log"),
+                    $"{DateTime.Now:HH:mm:ss.fff} [Lang] {message}{Environment.NewLine}");
+            }
+            catch { }
+        }
+
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
             try
             {
+                // 语言必须在创建任何窗口（页面 x:Uid 首次解析）之前应用
+                ApplyLanguageFromConfig();
+
                 var window = new MainWindow();
                 MainWindowInstance = window;
                 window.Activate();

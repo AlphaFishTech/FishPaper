@@ -189,6 +189,8 @@ namespace FishPaper.Pages
                 var tag = ci.Tag as string ?? "zh-CN";
                 AppData.Config["language"] = tag;
                 try { Strings.Culture = new CultureInfo(tag); } catch { }
+                // MRT 资源（x:Uid）切换：写入 WindowsAppSDK 的 override（unpackaged 支持），重启后由 App 再次应用
+                try { Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = tag; } catch { }
                 AutoSave();
 
                 // 询问是否立即重启以完整应用语言
