@@ -152,6 +152,14 @@ namespace FishPaper
                     }
                 }
 
+                // 自定义壁纸目录持久化：SaveConfig 写小写 wallpaper_path/download_folder，
+                // 而 AppConfig.Load 的 switch 只认 PascalCase（WallpaperPath），这里从 AppData.Config 补读
+                if (AppData.Config.TryGetValue("wallpaper_path", out var wpPath) && !string.IsNullOrWhiteSpace(wpPath))
+                    _wallpaperFolderPath = wpPath;
+                else if (AppData.Config.TryGetValue("download_folder", out var dlFolder) && !string.IsNullOrWhiteSpace(dlFolder))
+                    _wallpaperFolderPath = dlFolder;
+                AppData.WallpaperFolderPath = _wallpaperFolderPath;
+
                 // 动画设置
                 if (AppData.Config.TryGetValue("animation_ms", out var ams) && int.TryParse(ams, out var ms))
                     AppData.AnimationMs = ms;

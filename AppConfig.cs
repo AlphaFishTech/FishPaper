@@ -6,21 +6,73 @@ using System.Text;
 namespace FishPaper
 {
     /// <summary>
-    /// 集中管理应用配置，使用 %USERPROFILE%\FishPaper\config.ini。
+    /// 集中管理应用配置，使用品牌根目录 C:\WorldNo1Steve\FishPaper\config.ini
+    /// （目录名体现开发者与产品；系统盘根目录不可写时回退 %USERPROFILE%\FishPaper）。
     /// </summary>
     public class AppConfig
     {
-        // 文件夹根：C:\Users\{username}\FishPaper
-        public static string AppFolder =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "FishPaper");
+        private static string? _appFolder;
 
-        // 壁纸目录：FishPaper\Wallpaper
-        public static string WallpaperFolder =>
-            Path.Combine(AppFolder, "Wallpaper");
+        // 文件夹根：C:\WorldNo1Steve\FishPaper（品牌默认根目录）
+        public static string AppFolder
+        {
+            get
+            {
+                if (_appFolder != null) return _appFolder;
+                const string branded = @"C:\WorldNo1Steve\FishPaper";
+                try
+                {
+                    if (!Directory.Exists(branded))
+                        Directory.CreateDirectory(branded);
+                    _appFolder = branded;
+                    MigrateFromLegacy(Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "FishPaper"));
+                }
+                catch
+                {
+                    // 回退：用户主目录（旧版默认位置）
+                    _appFolder = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "FishPaper");
+                    try { if (!Directory.Exists(_appFolder)) Directory.CreateDirectory(_appFolder); } catch { }
+                }
+                return _appFolder;
+            }
+        }
 
-        // 配置文件：FishPaper\config.ini
+        // 壁纸目录：直接使用品牌根目录（下载页默认显示 C:\WorldNo1Steve\FishPaper）
+        public static string WallpaperFolder => AppFolder;
+
+        // 配置文件：config.ini（与壁纸同目录）
         public static string ConfigFilePath =>
             Path.Combine(AppFolder, "config.ini");
+
+        /// <summary>旧版目录一次性迁移：配置文件与旧 Wallpaper 子目录中的图片搬到品牌根目录。</summary>
+        private static void MigrateFromLegacy(string legacyRoot)
+        {
+            try
+            {
+                if (string.Equals(legacyRoot, AppFolder, StringComparison.OrdinalIgnoreCase)) return;
+                if (!Directory.Exists(legacyRoot)) return;
+
+                var legacyCfg = Path.Combine(legacyRoot, "config.ini");
+                if (File.Exists(legacyCfg) && !File.Exists(ConfigFilePath))
+                    File.Copy(legacyCfg, ConfigFilePath);
+
+                var legacyWp = Path.Combine(legacyRoot, "Wallpaper");
+                if (!Directory.Exists(legacyWp)) return;
+                foreach (var file in Directory.EnumerateFiles(legacyWp, "*.*", SearchOption.TopDirectoryOnly))
+                {
+                    var ext = Path.GetExtension(file).ToLowerInvariant();
+                    if (ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".bmp") continue;
+                    var dst = Path.Combine(AppFolder, Path.GetFileName(file));
+                    if (!File.Exists(dst))
+                    {
+                        try { File.Move(file, dst); } catch { }
+                    }
+                }
+            }
+            catch { }
+        }
 
         // 默认值
         public string Language { get; set; } = "auto";

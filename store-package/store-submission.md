@@ -1,12 +1,16 @@
 # FishPaper 微软商店上架材料（提交时使用）
 
+> 状态：材料已就绪。待办：开发者账号注册（$19）→ Partner Center 手动提交。
+
 ## 应用信息
 - **名称**：FishPaper
-- **版本**：2.0.0.0（Package: FishPaper_2.0.0.0_x64.msix，dist/）
+- **版本**：2.0.0.0
+- **上传包**：`store-package/FishPaper_2.0.0.0_x64.msixupload`（40.7MB，Partner Center 直传格式，本地不签名、商店重签）
 - **框架**：WinUI 3 / Windows App SDK 2.3.1（WindowsAppSDKSelfContained 自包含运行时）
 - **架构**：x64
 - **分类**：个性化（Personalization）> 壁纸
 - **开发者**：AlphaFishTech（智鱼工作室）
+- **默认壁纸目录**：`C:\WorldNo1Steve\FishPaper`（品牌目录，体现开发者与产品名；系统盘根目录不可写时自动回退 `%USERPROFILE%\FishPaper`，旧版目录与配置自动迁移）
 
 ## 描述（简短，≤200 字符）
 FishPaper —— 每日必应壁纸，一键到手。Fluent Design 全新界面，内置 2000+ 张带日期与分类的历史壁纸库，支持多分辨率下载、每日自动换壁纸、幻灯片放映与锁屏同步。列表带签名校验，安全可靠。
@@ -31,21 +35,20 @@ FishPaper 是一款现代化的 Windows 必应壁纸工具（WinUI 3 · Fluent D
 ## 隐私政策 URL
 https://alphafishtech.github.io/fishpaper-privacy.html
 
-## 截图（建议提交 4-6 张，1366x768+）
-- screenshots/rel-today.png —— 今日壁纸主页
-- screenshots/rel-preview.png —— 壁纸库预览（缩略图网格）
-- screenshots/rel-download.png —— 下载页（联动 + 命名规则）
-- screenshots/rel-wallpaper.png —— 设置壁纸（显示器预览）
-- screenshots/rel-settings.png —— 软件设置（Win11 风格卡片）
-- screenshots/tray-right.png —— 托盘菜单（可选）
+## 截图（建议提交 4-6 张，1366x768+；均已备好，位于本目录 screenshots/）
+- store-01-today.png —— 今日壁纸主页
+- store-02-download.png —— 下载页（联动 + 命名规则 + 品牌默认目录）
+- store-03-preview.png —— 壁纸库预览（缩略图网格）
+- store-04-wallpaper.png —— 设置壁纸（显示器预览）
+- store-05-about.png —— 关于
+- store-06-settings.png —— 软件设置（Win11 风格卡片）
 
-## 提交注意事项
-1. Package.appxmanifest 的 Identity Name/Publisher 由 Partner Center 分配后回填（提交时在网页用商店分配值替换，或首次提交留默认让商店改）。
-2. 年龄分级问卷：无暴力/赌博/社交等 → 全部 3+ / Everyone。
-3. 系统要求：Windows 10 19041+ / Windows 11（自包含 WASDK 运行时）。
-4. 功能声明：无需特殊 capabilities（普通文件写入 + 网络 + 锁屏 API 均为默认权限）。锁屏 SetImageFileAsync 属于 uap 默认授权。
-5. 上架费用：个人开发者账号 $19（一次性）；注册后需 1-3 天身份验证。
-
-## 提交方式
-A. 手动：Partner Center → Apps → New product → 上传 dist/FishPaper_2.0.0.0_x64.msixupload（商店上传格式，由 msix 组装） → 填 listing → 提交审核（一般 1-3 个工作日）。
-B. API：需要 Azure AD 应用绑定 Partner Center（等用户账号就绪后可配置自动提交）。
+## 提交步骤（Partner Center 手动）
+1. 注册 Windows 开发者计划（个人 $19 一次性，1-3 天身份验证）。
+2. Apps → New product → MSIX application，名称填 FishPaper。
+3. 上传 `FishPaper_2.0.0.0_x64.msixupload`。
+4. 商店分配的 Package Identity Name/Publisher 会自动重签包（本地无需签名）。
+5. 填写 Listing：描述/截图/关键词/隐私政策 URL（上面已备好）。
+6. 年龄分级问卷：无暴力/赌博/社交等 → 全部 3+ / Everyone。
+7. 系统要求：Windows 10 19041+ / Windows 11（自包含 WASDK 运行时）。
+8. 提交审核（一般 1-3 个工作日）。

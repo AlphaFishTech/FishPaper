@@ -412,16 +412,34 @@ namespace FishPaper.Pages
 
         private void DownloadFolderText_KeyDown(object sender, KeyRoutedEventArgs e)
         {
-            if (e.Key == Windows.System.VirtualKey.Enter)
+            if (e.Key == Windows.System.VirtualKey.Enter) CommitDownloadFolder();
+        }
+
+        // 失焦即提交：点击其他区域自动退出编辑状态并保存（空输入视为取消，还原当前目录）
+        private void DownloadFolderText_LostFocus(object sender, RoutedEventArgs e)
+            => CommitDownloadFolder();
+
+        private void CommitDownloadFolder()
+        {
+            try
             {
                 var newPath = DownloadFolderText.Text?.Trim();
-                if (string.IsNullOrEmpty(newPath)) return;
-                if (!Path.IsPathRooted(newPath)) newPath = Path.GetFullPath(newPath);
+                if (string.IsNullOrEmpty(newPath))
+                {
+                    // 空输入：取消编辑，还原为当前目录
+                    DownloadFolderText.Text = AppData.WallpaperFolderPath;
+                    return;
+                }
+                if (string.Equals(newPath, AppData.WallpaperFolderPath, StringComparison.OrdinalIgnoreCase))
+                    return; // 未变化，无需提交
+                // GetFullPath 统一正斜杠为标准反斜杠形式（纯字符串处理，不触碰文件系统）
+                newPath = Path.GetFullPath(newPath);
                 try
                 {
                     if (!Directory.Exists(newPath)) Directory.CreateDirectory(newPath);
                     AppData.WallpaperFolderPath = newPath;
                     AppData.Config["download_folder"] = newPath;
+                    AppData.Config["wallpaper_path"] = newPath;
                     DownloadStatusText.Text = string.Format(Strings.GetString("DlFolderUpdated"), newPath);
                     MainWindow.Instance?.SaveConfig();
                 }
@@ -430,6 +448,7 @@ namespace FishPaper.Pages
                     DownloadStatusText.Text = string.Format(Strings.GetString("DlFolderInvalid"), ex.Message);
                 }
             }
+            catch { }
         }
 
         private static void SelectComboByContent(ComboBox cb, string content)

@@ -206,16 +206,35 @@ foreach (var action in actions)
         Thread.Sleep(700);
         Console.WriteLine("  other windows minimized, FishPaper centered");
     }
+    else if (action.StartsWith("setvalue:"))
+    {
+        // setvalue:<AutomationId>:<text> —— UIA 聚焦该输入框并设置文本（用于实测失焦提交逻辑）
+        var parts = action[9..].Split(new[] { ':' }, 2);
+        try
+        {
+            var tb = window.FindFirstDescendant(cf => cf.ByAutomationId(parts[0]));
+            if (tb == null) { Console.WriteLine($"  setvalue: element '{parts[0]}' not found"); }
+            else
+            {
+                tb.Focus();
+                Thread.Sleep(200);
+                tb.Patterns.Value.Pattern.SetValue(parts[1]);
+                Console.WriteLine($"  setvalue '{parts[0]}' = '{parts[1]}'");
+            }
+        }
+        catch (Exception ex) { Console.WriteLine($"  setvalue skipped: {ex.Message}"); }
+        Thread.Sleep(300);
+    }
     else if (action.StartsWith("sanitize"))
     {
-        // 把下载目录输入框的显示路径替换成无关占位（避免截出 Windows 用户名）
+        // 下载目录输入框统一显示品牌默认路径（不含个人信息，顺带体现开发者与产品名）
         try
         {
             var tb = window.FindFirstDescendant(cf => cf.ByAutomationId("DownloadFolderText"));
             if (tb == null) { Console.WriteLine("  sanitize: element not found"); }
             else
             {
-                tb.Patterns.Value.Pattern.SetValue("D:\\Wallpapers");
+                tb.Patterns.Value.Pattern.SetValue("C:\\WorldNo1Steve\\FishPaper");
                 Console.WriteLine("  sanitized via ValuePattern");
             }
         }
