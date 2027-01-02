@@ -239,4 +239,8 @@ You can change it later in Settings → Download folder.</value></data>
   <data name="DlFolderMissing" xml:space="preserve"><value>Download folder does not exist: {0}</value></data>
   <data name="DlFolderUpdated" xml:space="preserve"><value>Download folder updated: {0}</value></data>
   <data name="DlFolderInvalid" xml:space="preserve"><value>Folder not usable: {0}</value></data>
+  <data name="BrowseBtn.Content" xml:space="preserve"><value>Browse</value></data>
+  <data name="CardApp.Description" xml:space="preserve"><value>Daily Bing wallpaper tool · GPL-3.0</value></data>
+  <data name="CardPreviewRes.Description" xml:space="preserve"><value>Default preview quality for the Today page</value></data>
+  <data name="CardThreads.Description" xml:space="preserve"><value>1-32</value></data>
 </root>

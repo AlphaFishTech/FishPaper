@@ -11,8 +11,10 @@ namespace FishPaper
     /// </summary>
     public static class Strings
     {
+        // 基名必须是 FishPaper.Strings：Strings.resx 与 Strings.cs 同名触发 MSBuild
+        // DependentUpon 约定，manifest 名为 FishPaper.Strings.resources（satellite 同理）
         private static readonly ResourceManager _rm =
-            new ResourceManager("FishPaper.Strings.Strings", typeof(Strings).GetTypeInfo().Assembly);
+            new ResourceManager("FishPaper.Strings", typeof(Strings).GetTypeInfo().Assembly);
 
         private static CultureInfo _culture = CultureInfo.CurrentUICulture;
 
@@ -42,8 +44,15 @@ namespace FishPaper
                 var v = _rm.GetString(key, _culture);
                 return string.IsNullOrEmpty(v) ? key : v;
             }
-            catch
+            catch (Exception ex)
             {
+                try
+                {
+                    var logPath = System.IO.Path.Combine(AppContext.BaseDirectory, "error.log");
+                    System.IO.File.AppendAllText(logPath,
+                        $"{DateTime.Now:HH:mm:ss.fff} [Loc] GetString('{key}') EX: {ex.Message}\n");
+                }
+                catch { }
                 return key;
             }
         }

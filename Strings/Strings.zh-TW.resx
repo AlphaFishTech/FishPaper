@@ -239,4 +239,8 @@
   <data name="DlFolderMissing" xml:space="preserve"><value>下載資料夾不存在: {0}</value></data>
   <data name="DlFolderUpdated" xml:space="preserve"><value>下載資料夾已更新：{0}</value></data>
   <data name="DlFolderInvalid" xml:space="preserve"><value>資料夾不可用：{0}</value></data>
+  <data name="BrowseBtn.Content" xml:space="preserve"><value>瀏覽</value></data>
+  <data name="CardApp.Description" xml:space="preserve"><value>每日 Bing 桌布下載與設定工具 · GPL-3.0</value></data>
+  <data name="CardPreviewRes.Description" xml:space="preserve"><value>今日桌布頁的預設預覽解析度</value></data>
+  <data name="CardThreads.Description" xml:space="preserve"><value>1-32</value></data>
 </root>

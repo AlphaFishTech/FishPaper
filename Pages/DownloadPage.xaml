@@ -96,8 +96,8 @@
                     <FontIcon Glyph="&#xE8B7;" />
                 </settings:SettingsCard.HeaderIcon>
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBox x:Name="DownloadFolderText" Width="280" KeyDown="DownloadFolderText_KeyDown" />
-                    <Button x:Uid="BrowseBtn" Padding="14,6" CornerRadius="8" Click="OpenFolderPicker_Click" />
+                    <TextBox x:Name="DownloadFolderText" Width="150" KeyDown="DownloadFolderText_KeyDown" />
+                    <Button x:Uid="BrowseBtn" Padding="10,5" CornerRadius="8" Click="OpenFolderPicker_Click" />
                 </StackPanel>
             </settings:SettingsCard>
 

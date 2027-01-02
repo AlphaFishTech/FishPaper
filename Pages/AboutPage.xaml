@@ -18,7 +18,7 @@
                        Margin="0,0,0,16" />
 
             <!-- 本软件 -->
-            <settings:SettingsCard x:Uid="CardApp">
+            <settings:SettingsCard x:Uid="CardApp" Header="FishPaper">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE946;" />
                 </settings:SettingsCard.HeaderIcon>

@@ -29,7 +29,7 @@ FishPaper 是一款现代化的 Windows 必应壁纸工具（WinUI 3 · Fluent D
 壁纸, bing, wallpaper, daily, 桌布, 每日, 必应, fluent
 
 ## 隐私政策 URL
-https://alphafishtech.github.io/privacy.html
+https://alphafishtech.github.io/fishpaper-privacy.html
 
 ## 截图（建议提交 4-6 张，1366x768+）
 - screenshots/rel-today.png —— 今日壁纸主页

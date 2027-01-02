@@ -153,4 +153,273 @@
   <data name="TransparentBackgroundChk.Header" xml:space="preserve"><value>透明背景</value></data>
   <data name="TransparentBackgroundChk.OnContent" xml:space="preserve"><value>開啟</value></data>
   <data name="TransparentBackgroundChk.OffContent" xml:space="preserve"><value>關閉</value></data>
+  <data name="AboutVersion.Text" xml:space="preserve">
+    <value>版本</value>
+  </data>
+
+  <data name="TodayPageTitle.Text" xml:space="preserve">
+    <value>今日桌布</value>
+  </data>
+
+  <data name="LoadingPlaceholder.Text" xml:space="preserve">
+    <value>正在載入今日桌布...</value>
+  </data>
+
+  <data name="TagAll.Content" xml:space="preserve">
+    <value>全部</value>
+  </data>
+
+  <data name="ExpAdapter.Header" xml:space="preserve">
+    <value>螢幕适配</value>
+  </data>
+
+  <data name="CardOrientation.Header" xml:space="preserve">
+    <value>方向</value>
+  </data>
+
+  <data name="OrientationLandscape.Content" xml:space="preserve">
+    <value>橫向</value>
+  </data>
+
+  <data name="OrientationPortrait.Content" xml:space="preserve">
+    <value>縱向</value>
+  </data>
+
+  <data name="CardAspect.Header" xml:space="preserve">
+    <value>長寬比</value>
+  </data>
+
+  <data name="CardResolution.Header" xml:space="preserve">
+    <value>解析度</value>
+  </data>
+
+  <data name="ExpHistory.Header" xml:space="preserve">
+    <value>下載歷史桌布</value>
+  </data>
+
+  <data name="CardDate.Header" xml:space="preserve">
+    <value>日期</value>
+  </data>
+
+  <data name="CardNaming.Header" xml:space="preserve">
+    <value>檔案命名規則</value>
+  </data>
+
+  <data name="NamingOriginal.Content" xml:space="preserve">
+    <value>保留原始檔名</value>
+  </data>
+
+  <data name="NamingDate.Content" xml:space="preserve">
+    <value>圖片日期</value>
+  </data>
+
+  <data name="NamingIndex.Content" xml:space="preserve">
+    <value>數字編號</value>
+  </data>
+
+  <data name="CardFolder.Header" xml:space="preserve">
+    <value>下載資料夾</value>
+  </data>
+
+  <data name="CardFolder.Description" xml:space="preserve">
+    <value>按 Enter 套用</value>
+  </data>
+
+  <data name="CardStartDownload.Header" xml:space="preserve">
+    <value>開始下載</value>
+  </data>
+
+  <data name="DownloadStatus.Text" xml:space="preserve">
+    <value>下載狀態</value>
+  </data>
+
+  <data name="CardPlayback.Header" xml:space="preserve">
+    <value>播放模式</value>
+  </data>
+
+  <data name="PlaybackToday.Content" xml:space="preserve">
+    <value>今日桌布</value>
+  </data>
+
+  <data name="PlaybackSlideshow.Content" xml:space="preserve">
+    <value>投影片放映</value>
+  </data>
+
+  <data name="CardFill.Header" xml:space="preserve">
+    <value>填滿方式</value>
+  </data>
+
+  <data name="CardInterval.Header" xml:space="preserve">
+    <value>切換時間</value>
+  </data>
+
+  <data name="CardInterval.Description" xml:space="preserve">
+    <value>僅投影片放映模式可用，與系統設定同步</value>
+  </data>
+
+  <data name="CardShuffle.Header" xml:space="preserve">
+    <value>隨機播放</value>
+  </data>
+
+  <data name="CardLockScreen.Header" xml:space="preserve">
+    <value>鎖定畫面桌布</value>
+  </data>
+
+  <data name="CardApply.Header" xml:space="preserve">
+    <value>一鍵設定</value>
+  </data>
+
+  <data name="PreviewPlaceholder.Text" xml:space="preserve">
+    <value>桌布效果預覽</value>
+  </data>
+
+  <data name="ExpGeneral.Header" xml:space="preserve">
+    <value>一般</value>
+  </data>
+
+  <data name="CardAutoStart.Header" xml:space="preserve">
+    <value>開機自動啟動</value>
+  </data>
+
+  <data name="CardDaily.Header" xml:space="preserve">
+    <value>每日桌布</value>
+  </data>
+
+  <data name="CardDaily.Description" xml:space="preserve">
+    <value>開啟後每天自動將當日必應桌布設為桌面背景</value>
+  </data>
+
+  <data name="CardCloseBehavior.Header" xml:space="preserve">
+    <value>關閉行為</value>
+  </data>
+
+  <data name="ExpAppearance.Header" xml:space="preserve">
+    <value>外觀</value>
+  </data>
+
+  <data name="CardThemeMode.Header" xml:space="preserve">
+    <value>佈景主題模式</value>
+  </data>
+
+  <data name="CardColorTheme.Header" xml:space="preserve">
+    <value>色彩主題</value>
+  </data>
+
+  <data name="CardColorTheme.Description" xml:space="preserve">
+    <value>立即生效</value>
+  </data>
+
+  <data name="CardBackdrop.Header" xml:space="preserve">
+    <value>背景材質</value>
+  </data>
+
+  <data name="CardPreviewRes.Header" xml:space="preserve">
+    <value>預覽解析度</value>
+  </data>
+
+  <data name="ExpDownload.Header" xml:space="preserve">
+    <value>下載</value>
+  </data>
+
+  <data name="CardThreads.Header" xml:space="preserve">
+    <value>下載執行緒數</value>
+  </data>
+
+  <data name="CardListSource.Header" xml:space="preserve">
+    <value>清單來源</value>
+  </data>
+
+  <data name="CardListSource.Description" xml:space="preserve">
+    <value>建議使用 GitHub 來源，官方網站僅備用</value>
+  </data>
+
+  <data name="ApiOfficial.Content" xml:space="preserve">
+    <value>官方網站來源（不建議，備用）</value>
+  </data>
+
+  <data name="CardDefaultList.Header" xml:space="preserve">
+    <value>預設清單來源</value>
+  </data>
+
+  <data name="CardLanguage.Header" xml:space="preserve">
+    <value>顯示語言</value>
+  </data>
+
+  <data name="CardLanguage.Description" xml:space="preserve">
+    <value>變更顯示語言需要重新啟動應用</value>
+  </data>
+
+  <data name="ExpUpdate.Header" xml:space="preserve">
+    <value>更新</value>
+  </data>
+
+  <data name="CardAutoUpdate.Header" xml:space="preserve">
+    <value>自動更新清單</value>
+  </data>
+
+  <data name="CardCheckUpdate.Header" xml:space="preserve">
+    <value>立即檢查更新</value>
+  </data>
+
+  <data name="AutoSaveHint.Text" xml:space="preserve">
+    <value>所有設定變更後自動儲存</value>
+  </data>
+
+  <data name="CardAuthorRole.Description" xml:space="preserve">
+    <value>開發者 / Designer</value>
+  </data>
+
+  <data name="ExpOpenSource.Header" xml:space="preserve">
+    <value>開源引用</value>
+  </data>
+
+  <data name="RefWinAppSDK.Description" xml:space="preserve">
+    <value>WinUI 3 應用框架</value>
+  </data>
+
+  <data name="RefToolkit.Description" xml:space="preserve">
+    <value>SettingsCard 等 Fluent 控制項</value>
+  </data>
+
+  <data name="RefBuildTools.Description" xml:space="preserve">
+    <value>封裝與簽署工具</value>
+  </data>
+
+  <data name="ExpTools.Header" xml:space="preserve">
+    <value>工具引用</value>
+  </data>
+
+  <data name="RefVS.Description" xml:space="preserve">
+    <value>開發環境</value>
+  </data>
+
+  <data name="RefNet.Description" xml:space="preserve">
+    <value>執行環境與 SDK</value>
+  </data>
+
+  <data name="RefFlaUI.Description" xml:space="preserve">
+    <value>UI 自動化驗證工具</value>
+  </data>
+
+  <data name="CardReport.Header" xml:space="preserve">
+    <value>回報問題</value>
+  </data>
+
+  <data name="CardReport.Description" xml:space="preserve">
+    <value>在 GitHub Issues 提交問題</value>
+  </data>
+  <data name="BrowseBtn.Content" xml:space="preserve">
+    <value>瀏覽</value>
+  </data>
+  <data name="CardApp.Description" xml:space="preserve">
+    <value>每日 Bing 桌布下載與設定工具 · GPL-3.0</value>
+  </data>
+
+  <data name="CardPreviewRes.Description" xml:space="preserve">
+    <value>今日桌布頁的預設預覽解析度</value>
+  </data>
+
+  <data name="CardThreads.Description" xml:space="preserve">
+    <value>1-32</value>
+  </data>
 </root>

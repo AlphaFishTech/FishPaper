@@ -170,11 +170,14 @@ foreach (var action in actions)
     }
     else if (action.StartsWith("crop:"))
     {
-        // crop:x,y,w,h:file —— 从最近一次全屏截图（tray-*.png）裁剪放大，便于检查圆角/材质细节
-        var parts = action[5..].Split(':');
+        // crop:x,y,w,h:file[:srcfile] —— 裁剪放大（默认源为最新 tray-*.png，可指定任意 PNG）
+        var parts = action[5..].Split(new[] { ':' }, 3);
         var c = parts[0].Split(',');
-        var src = Directory.GetFiles(outDir, "tray-*.png").OrderBy(File.GetLastWriteTime).LastOrDefault();
-        if (src == null) { Console.WriteLine("no tray-*.png to crop"); continue; }
+        string src;
+        if (parts.Length > 2 && File.Exists(parts[2])) src = parts[2];
+        else src = Directory.GetFiles(outDir, "tray-*.png").OrderBy(File.GetLastWriteTime).LastOrDefault();
+        if (src == null || !File.Exists(src)) { Console.WriteLine("no source png to crop"); continue; }
+        Console.WriteLine($"  crop source: {Path.GetFileName(src)}");
         using var full = new Bitmap(src);
         var r = new Rectangle(int.Parse(c[0]), int.Parse(c[1]), int.Parse(c[2]), int.Parse(c[3]));
         using var cropped = full.Clone(r, full.PixelFormat);
@@ -182,6 +185,42 @@ foreach (var action in actions)
         zoomed.Save(Path.Combine(outDir, parts[1] + ".png"), ImageFormat.Png);
         zoomed.Dispose();
         Console.WriteLine($"  crop -> {parts[1]}.png");
+    }
+    else if (action == "center")
+    {
+        // 最小化所有其他可见顶层窗口 + FishPaper 移到屏幕正中央（无激活）
+        Win32.EnumWindows((h, l) =>
+        {
+            if (h == hwnd || !Win32.IsWindowVisible(h) || Win32.IsIconic(h)) return true;
+            var cls = Win32.GetClassName(h);
+            if (cls == "Progman" || cls == "WorkerW" || cls == "Shell_TrayWnd" || cls == "Shell_SecondaryTrayWnd") return true;
+            if (Win32.GetWindowTextLength(h) == 0) return true;
+            Win32.ShowWindow(h, 6); // SW_MINIMIZE
+            return true;
+        }, IntPtr.Zero);
+        Win32.GetWindowRect(hwnd, out var rc);
+        int w = rc.Right - rc.Left, hh = rc.Bottom - rc.Top;
+        int cx = Math.Max(0, (screen.Width - w) / 2);
+        int cy = Math.Max(0, (screen.Height - hh) / 2 - 30);
+        Win32.SetWindowPos(hwnd, IntPtr.Zero, cx, cy, 0, 0, 0x0001 | 0x0004 | 0x0010); // NOSIZE|NOZORDER|NOACTIVATE
+        Thread.Sleep(700);
+        Console.WriteLine("  other windows minimized, FishPaper centered");
+    }
+    else if (action.StartsWith("sanitize"))
+    {
+        // 把下载目录输入框的显示路径替换成无关占位（避免截出 Windows 用户名）
+        try
+        {
+            var tb = window.FindFirstDescendant(cf => cf.ByAutomationId("DownloadFolderText"));
+            if (tb == null) { Console.WriteLine("  sanitize: element not found"); }
+            else
+            {
+                tb.Patterns.Value.Pattern.SetValue("D:\\Wallpapers");
+                Console.WriteLine("  sanitized via ValuePattern");
+            }
+        }
+        catch (Exception ex) { Console.WriteLine($"  sanitize skipped: {ex.Message}"); }
+        Thread.Sleep(400);
     }
     else if (action.StartsWith("shot:"))
     {
@@ -236,4 +275,28 @@ internal static class Win32
 
     [DllImport("user32.dll")]
     public static extern bool IsIconic(IntPtr hWnd);
+
+    public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    public static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    public static extern bool IsWindowVisible(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder lpClassName, int nMaxCount);
+
+    [DllImport("user32.dll")]
+    public static extern int GetWindowTextLength(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+    public static string GetClassName(IntPtr hWnd)
+    {
+        var sb = new System.Text.StringBuilder(256);
+        GetClassName(hWnd, sb, 256);
+        return sb.ToString();
+    }
 }

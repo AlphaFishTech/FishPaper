@@ -240,4 +240,8 @@
   <data name="DlFolderMissing" xml:space="preserve"><value>下载目录不存在: {0}</value></data>
   <data name="DlFolderUpdated" xml:space="preserve"><value>下载目录已更新：{0}</value></data>
   <data name="DlFolderInvalid" xml:space="preserve"><value>目录不可用：{0}</value></data>
+  <data name="BrowseBtn.Content" xml:space="preserve"><value>浏览</value></data>
+  <data name="CardApp.Description" xml:space="preserve"><value>每日 Bing 壁纸下载与设置工具 · GPL-3.0</value></data>
+  <data name="CardPreviewRes.Description" xml:space="preserve"><value>今日壁纸页的默认预览清晰度</value></data>
+  <data name="CardThreads.Description" xml:space="preserve"><value>1-32</value></data>
 </root>
