@@ -749,7 +749,11 @@ namespace FishPaper
                     }
                     catch { }
                 }
-                if (listBytes == null) return; // 两个源都不可用
+                if (listBytes == null)
+                {
+                    LogMessage($"List auto-update failed: both sources unavailable (primary={primary}, fallback={fallback}).");
+                    return; // 两个源都不可用
+                }
 
                 var outPath = Path.Combine(AppContext.BaseDirectory, "Assets", "list.xml");
                 try
@@ -764,44 +768,53 @@ namespace FishPaper
                 }
                 AppData.Config["auto_update_last_run"] = DateTime.Now.ToString("yyyy-MM-dd");
                 SaveConfig();
+                LogMessage($"List auto-updated from remote -> {outPath} ({listBytes.Length} bytes).");
             }
             catch { }
         }
 
         /// <summary>
         /// 从指定源下载 list.xml 并校验签名与 SHA256。
+        /// 先走常规 HttpClient（跟随系统代理），失败后用直连（不走代理）重试——
+        /// 部分代理软件的拦截规则会把请求打回 404，直连往往可达。
         /// 校验不通过（可能被篡改或植入恶意内容）时返回 null，不写入本地。
         /// </summary>
         private async Task<byte[]?> DownloadListBundleAsync(string baseUrl)
         {
-            try
+            foreach (var client in new[] { BingApi.Http, BingApi.HttpNoProxy })
             {
-                var listBytes = await BingApi.Http.GetByteArrayAsync(baseUrl.TrimEnd('/') + "/list.xml");
-                if (listBytes.Length == 0) return null;
-
-                string sig = "", sha = "";
+                var via = ReferenceEquals(client, BingApi.Http) ? "proxy" : "direct";
                 try
                 {
-                    sig = (await BingApi.Http.GetStringAsync(baseUrl.TrimEnd('/') + "/list.xml.sig")).Trim();
-                }
-                catch { }
-                try
-                {
-                    sha = (await BingApi.Http.GetStringAsync(baseUrl.TrimEnd('/') + "/list.xml.sha256")).Trim();
-                }
-                catch { }
+                    var url = baseUrl.TrimEnd('/');
+                    var listBytes = await client.GetByteArrayAsync(url + "/list.xml");
+                    if (listBytes.Length == 0) { LogMessage($"List download empty ({via}): {baseUrl}"); continue; }
 
-                if (!ListVerifier.Verify(listBytes, sig, sha))
-                {
-                    LogMessage($"List signature verification failed for {baseUrl}, rejected.");
-                    return null;
+                    string sig = "", sha = "";
+                    try
+                    {
+                        sig = (await client.GetStringAsync(url + "/list.xml.sig")).Trim();
+                    }
+                    catch { }
+                    try
+                    {
+                        sha = (await client.GetStringAsync(url + "/list.xml.sha256")).Trim();
+                    }
+                    catch { }
+
+                    if (!ListVerifier.Verify(listBytes, sig, sha))
+                    {
+                        LogMessage($"List signature verification failed ({via}) for {baseUrl}, rejected.");
+                        continue; // 换直连再试一次
+                    }
+                    return listBytes;
                 }
-                return listBytes;
+                catch (Exception ex)
+                {
+                    LogMessage($"List download failed ({via}): {baseUrl} ({ex.Message})");
+                }
             }
-            catch
-            {
-                return null;
-            }
+            return null;
         }
 
         private static void WriteList(string path, byte[] content)

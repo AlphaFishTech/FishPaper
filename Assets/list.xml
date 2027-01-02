@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<wallpapers updated="2027-01-01" count="2156" source="https://github.com/niumoo/bing-wallpaper">
+<wallpapers updated="2027-01-02" count="2158" source="https://github.com/niumoo/bing-wallpaper">
+  <wallpaper date="2027-01-02">
+    <url>https://cn.bing.com/th?id=OHR.TreeLions_EN-US3182095366_UHD.jpg</url>
+    <title>Lions resting in a tree, Serengeti National Park, Tanzania</title>
+    <label>未分类</label>
+  </wallpaper>
+  <wallpaper date="2027-01-01">
+    <url>https://cn.bing.com/th?id=OHR.LondonNYE_EN-US8154555850_UHD.jpg</url>
+    <title>Big Ben at midnight on New Year's Eve, London, England</title>
+    <label>未分类</label>
+  </wallpaper>
   <wallpaper date="2026-12-31">
     <url>https://cn.bing.com/th?id=OHR.CastleCalascio_EN-US8069987053_UHD.jpg</url>
     <title>Rocca Calascio castle, Abruzzo, Italy</title>

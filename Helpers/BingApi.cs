@@ -17,13 +17,20 @@ namespace FishPaper
         /// <summary>全局共享 HttpClient（避免每次请求都新建连接导致端口耗尽）。</summary>
         public static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
 
+        /// <summary>
+        /// 不走系统代理的 HttpClient。部分代理软件的拦截规则会对目标域名返回 404，
+        /// 列表等关键资源在常规请求（跟随系统代理）失败时改用直连重试。
+        /// </summary>
+        public static readonly HttpClient HttpNoProxy =
+            new(new HttpClientHandler { UseProxy = false }) { Timeout = TimeSpan.FromSeconds(30) };
+
         private const string BingHost = "https://www.bing.com";
 
-        /// <summary>远程壁纸列表地址（GitHub Pages 源，推荐）。</summary>
-        public const string RemoteListUrl = "https://alphafishtech.github.io/res/list.xml";
+        /// <summary>远程壁纸列表目录（GitHub Pages 源，推荐）。下载时拼接 list.xml / .sig / .sha256。</summary>
+        public const string RemoteListUrl = "https://alphafishtech.github.io/res";
 
-        /// <summary>远程壁纸列表备用地址（官网直连 IP；不推荐，仅在 GitHub 源不可用时建议连接）。</summary>
-        public const string FallbackListUrl = "http://8.163.103.106/res/list.xml";
+        /// <summary>远程壁纸列表备用目录（官网直连 IP；不推荐，仅在 GitHub 源不可用时建议连接）。</summary>
+        public const string FallbackListUrl = "http://8.163.103.106/res";
 
         /// <summary>
         /// 由 urlbase 与分辨率后缀拼出完整图片地址。
