@@ -1,10 +1,11 @@
 # FishPaper MSIX packaging script (PowerShell 5.1 compatible)
 # Usage:  powershell -ExecutionPolicy Bypass -File tools\package-msix.ps1
-# Steps:  dotnet publish (Release win-x64) -> MSIX layout -> makeappx pack -> self-signed sign
+# Steps:  dotnet publish (Release win-x64) -> MSIX layout -> makeappx pack
+#         Store submission needs NO local signing (Partner Center re-signs).
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $arch = "x64"
-$version = "1.1.0.0"
+$version = "2.0.0.0"
 $buildTools = Get-ChildItem "$env:NUGET_PACKAGES\microsoft.windows.sdk.buildtools" -ErrorAction SilentlyContinue |
               Sort-Object Name -Descending | Select-Object -First 1
 if (-not $buildTools) { $buildTools = Get-ChildItem "K:\DevTools\nuget\packages\microsoft.windows.sdk.buildtools" | Sort-Object Name -Descending | Select-Object -First 1 }
@@ -59,25 +60,16 @@ New-Item -ItemType Directory -Force -Path (Split-Path $msixPath) | Out-Null
 & $makeappx.FullName pack /o /d $layout /p $msixPath
 if ($LASTEXITCODE -ne 0) { throw "makeappx failed" }
 
-Write-Host "== 4. self-signed signing (local test only; Store re-signs on upload) =="
-$certSubject = "CN=FishPaperDev"
-$existing = Get-ChildItem Cert:\CurrentUser\My | Where-Object { $_.Subject -eq $certSubject } | Sort-Object NotAfter -Descending | Select-Object -First 1
-if ($existing) {
-    $cert = $existing
-} else {
-    $cert = New-SelfSignedCertificate -Subject $certSubject -Type CodeSigningCert `
-        -KeyUsage DigitalSignature -KeyExportPolicy Exportable `
-        -CertStoreLocation "Cert:\CurrentUser\My" `
-        -NotAfter (Get-Date).AddYears(3)
-}
-# Signature requires the OS AppX SIP component to be healthy; if it fails
-# the unsigned package is still valid for Microsoft Store submission
-# (Partner Center re-signs automatically). For sideload testing, rerun
-# this script on a normal desktop Windows machine.
-& $signtool.FullName sign /fd SHA256 /n "FishPaperDev" $msixPath
-if ($LASTEXITCODE -ne 0) {
-    Write-Warning "Signing failed (AppX SIP issue on this machine?). Unsigned MSIX kept at: $msixPath"
-    Write-Warning "For local sideload testing, run this script on a standard desktop Windows 10/11 machine."
-} else {
-    Write-Host "MSIX signed and ready: $msixPath"
-}
+Write-Host "== 4. .msixupload upload file (Partner Center accepts this format) =="
+$bundleDir = Join-Path $repoRoot "dist\upload-bundle"
+New-Item -ItemType Directory -Force -Path $bundleDir | Out-Null
+Remove-Item "$bundleDir\*" -Force -ErrorAction SilentlyContinue
+Copy-Item $msixPath $bundleDir -Force
+$mapping = Join-Path $bundleDir "mapping.txt"
+Set-Content -Path $mapping -Value "[Files]`r`n`"$msixPath`" `"$version`_$arch.msix`"" -Encoding Ascii
+$uploadPath = Join-Path $repoRoot "dist\FishPaper_${version}_${arch}.msixupload"
+& $makeappx.FullName bundle /o /f $mapping /p $uploadPath
+if ($LASTEXITCODE -ne 0) { throw "makeappx bundle (msixupload) failed" }
+
+Write-Host "MSIX ready: $msixPath"
+Write-Host "MSIXUPLOAD ready (upload THIS to Partner Center): $uploadPath"
