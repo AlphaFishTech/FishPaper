@@ -22,18 +22,43 @@ namespace FishPaper
             string exeDir = Path.GetDirectoryName(exePath) ?? "";
             string logPath = Path.Combine(exeDir, "error.log");
 
-            // 单实例保护：已有实例时激活其窗口并直接退出
-            using var mutex = new Mutex(true, @"Global\FishPaper_SingleInstance", out bool createdNew);
-            if (!createdNew)
+            // 单实例保护：已有实例时等待其退出（语言切换等场景的"重启"依赖这里），
+            // 最多等 8 秒；拿到锁（含接管被放弃的锁）则正常启动，等不到才激活旧窗口并退出
+            bool acquired = false;
+            var mutex = new Mutex(true, @"Global\FishPaper_SingleInstance", out bool createdNew);
+            try
+            {
+                if (createdNew)
+                {
+                    acquired = true;
+                }
+                else
+                {
+                    try
+                    {
+                        acquired = mutex.WaitOne(TimeSpan.FromSeconds(8), false);
+                    }
+                    catch (AbandonedMutexException)
+                    {
+                        acquired = true; // 旧实例已死亡，锁由本进程接管
+                    }
+                }
+            }
+            catch { acquired = createdNew; }
+
+            if (!acquired)
             {
                 WriteLog(logPath, "Another instance detected; activating its window and exiting.");
-                var existing = NativeMethods.FindWindow(null, "FishPaper");
+                var existing = NativeMethods.FindWindow(null, "FishPaper v");
+                if (existing == IntPtr.Zero)
+                    existing = NativeMethods.FindWindow(null, "FishPaper");
                 if (existing != IntPtr.Zero)
                 {
                     NativeMethods.ShowWindow(existing, NativeMethods.SW_SHOW);
                     NativeMethods.ShowWindow(existing, NativeMethods.SW_RESTORE);
                     NativeMethods.SetForegroundWindow(existing);
                 }
+                mutex.Dispose();
                 return;
             }
 

@@ -31,10 +31,12 @@ namespace FishPaper
         private bool _menuShownOnce;
         private DispatcherTimer? _menuDismissTimer;
         private const double MenuWidthDip = 208;
-        private const double MenuHeightDip = 132;
+        private const double MenuHeightDip = 134;
 
         private SUBCLASSPROC? _subclassProc;
         private const uint SUBCLASS_ID = 1001;
+        private SUBCLASSPROC? _menuSubclassProc;
+        private const uint SUBCLASS_ID_MENU = 1002;
 
         public event EventHandler? ShowRequested;
         public event EventHandler? SettingsRequested;
@@ -233,8 +235,25 @@ namespace FishPaper
 
                 var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_menuHwnd);
                 var appWindow = AppWindow.GetFromWindowId(windowId);
-                appWindow.Move(new Windows.Graphics.PointInt32(x, y));
-                appWindow.Resize(new Windows.Graphics.SizeInt32(wPhys, hPhys));
+                try
+                {
+                    appWindow.Move(new Windows.Graphics.PointInt32(x, y));
+                    appWindow.Resize(new Windows.Graphics.SizeInt32(wPhys, hPhys));
+                    Log($"menu pos=({x},{y}) size={wPhys}x{hPhys} scale={scale:0.00}");
+                }
+                catch (Exception ex)
+                {
+                    Log($"menu move/resize FAILED: {ex.Message}");
+                }
+
+                // 圆角兜底：显示后再补一次 DWM 圆角属性（部分属性仅在可见窗口上生效）
+                try
+                {
+                    var pref2 = NativeMethods.DWMWCP_ROUND;
+                    var hr2 = NativeMethods.DwmSetWindowAttribute(_menuHwnd, NativeMethods.DWMWA_WINDOW_CORNER_PREFERENCE, ref pref2, sizeof(int));
+                    Log($"corner pref after show hr={hr2}");
+                }
+                catch { }
 
                 // 菜单主题跟随主窗口
                 if (_menuRoot != null)
@@ -253,21 +272,61 @@ namespace FishPaper
                     ShowWindow(_menuHwnd, SW_SHOWNOACTIVATE);
                 }
 
+                Log("menu shown");
                 StartMenuDismissPoller();
+            }
+            catch (Exception ex)
+            {
+                Log($"ShowContextMenu FAILED: {ex.Message}");
+            }
+        }
+
+        private static void Log(string message)
+        {
+            try
+            {
+                System.IO.File.AppendAllText(
+                    System.IO.Path.Combine(AppContext.BaseDirectory, "error.log"),
+                    $"{DateTime.Now:HH:mm:ss.fff} [Tray] {message}{Environment.NewLine}");
             }
             catch { }
         }
 
-        /// <summary>创建 Fluent 菜单窗口（懒加载）。</summary>
+        /// <summary>创建 Fluent 菜单窗口（懒加载）：材质与主窗口设置一致，Win11 圆角。</summary>
         private void EnsureMenuWindow()
         {
             if (_menuWindow != null) return;
             try
             {
                 _menuWindow = new Window();
-                _menuWindow.SystemBackdrop = new DesktopAcrylicBackdrop();
 
-                var panel = new StackPanel { Margin = new Thickness(1) };
+                // 材质跟随主窗口的背景材质设置（默认 Mica，与应用本体一致）
+                var backdropType = AppData.Config.TryGetValue("backdrop_type", out var btv) ? btv : "Mica";
+                if (backdropType.Equals("Acrylic", StringComparison.OrdinalIgnoreCase))
+                    _menuWindow.SystemBackdrop = new DesktopAcrylicBackdrop();
+                else
+                    _menuWindow.SystemBackdrop = new MicaBackdrop();
+
+                // 菜单内容：圆角描边卡（Win11 弹出层样式），项与边距内收
+                var border = new Border
+                {
+                    CornerRadius = new CornerRadius(8),
+                    BorderThickness = new Thickness(1),
+                    Padding = new Thickness(4, 4, 4, 4),
+                };
+                try
+                {
+                    if (Application.Current.Resources.TryGetValue("SurfaceStrokeColorFlyoutBrush", out var v) && v is Brush b)
+                        border.BorderBrush = b;
+                    else
+                        border.BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(0x2B, 0x80, 0x80, 0x80));
+                }
+                catch
+                {
+                    border.BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(0x2B, 0x80, 0x80, 0x80));
+                }
+
+                var panel = new StackPanel { Margin = new Thickness(0) };
                 panel.Children.Add(BuildMenuItem("\uE8A9", "显示软件", () =>
                 {
                     HideMenu();
@@ -283,9 +342,10 @@ namespace FishPaper
                     HideMenu();
                     ExitRequested?.Invoke(this, EventArgs.Empty);
                 }));
+                border.Child = panel;
 
                 _menuRoot = new Grid();
-                _menuRoot.Children.Add(panel);
+                _menuRoot.Children.Add(border);
                 _menuWindow.Content = _menuRoot;
 
                 _menuHwnd = WinRT.Interop.WindowNative.GetWindowHandle(_menuWindow);
@@ -293,31 +353,39 @@ namespace FishPaper
                 var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_menuHwnd);
                 var appWindow = AppWindow.GetFromWindowId(windowId);
                 appWindow.IsShownInSwitchers = false;
-                // 辅助窗口不进任务栏（WS_EX_TOOLWINDOW）
-                try
-                {
-                    SetWindowLong(_menuHwnd, GWL_EXSTYLE, GetWindowLong(_menuHwnd, GWL_EXSTYLE) | WS_EX_TOOLWINDOW);
-                }
-                catch { }
+                // 注意：不要调用 SetBorderAndTitleBar(false,false) —— 重构后的窗口会被 DWM
+                // 当作弹出窗口排除在圆角/阴影之外。保留原生 WS_OVERLAPPEDWINDOW，
+                // 由 WM_NCCALCSIZE 子类隐藏边框视觉（Windows Terminal 做法）。
                 if (appWindow.Presenter is OverlappedPresenter p)
                 {
-                    try { p.SetBorderAndTitleBar(false, false); } catch { }
                     try { p.IsAlwaysOnTop = true; } catch { }
                     try { p.IsMinimizable = false; } catch { }
                     try { p.IsMaximizable = false; } catch { }
                     try { p.IsResizable = false; } catch { }
                 }
 
-                // Win11 小圆角
+                // WM_NCCALCSIZE 子类：客户区吃掉边框视觉，窗口保持"普通窗口"身份
                 try
                 {
-                    var pref = NativeMethods.DWMWCP_ROUNDSMALL;
-                    NativeMethods.DwmSetWindowAttribute(_menuHwnd, NativeMethods.DWMWA_WINDOW_CORNER_PREFERENCE, ref pref, sizeof(int));
+                    _menuSubclassProc = MenuWndProc;
+                    SetWindowSubclass(_menuHwnd, _menuSubclassProc, SUBCLASS_ID_MENU, 0);
                 }
                 catch { }
+
+                try
+                {
+                    var pref = NativeMethods.DWMWCP_ROUND;
+                    var hr = NativeMethods.DwmSetWindowAttribute(_menuHwnd, NativeMethods.DWMWA_WINDOW_CORNER_PREFERENCE, ref pref, sizeof(int));
+                    Log($"DWM corner pref hr={hr}");
+                }
+                catch (Exception ex)
+                {
+                    Log($"corner pref FAILED: {ex.Message}");
+                }
             }
-            catch
+            catch (Exception ex)
             {
+                Log($"EnsureMenuWindow FAILED: {ex.Message}");
                 _menuWindow = null;
                 _menuHwnd = IntPtr.Zero;
             }
@@ -391,6 +459,15 @@ namespace FishPaper
             try { if (_menuHwnd != IntPtr.Zero) ShowWindow(_menuHwnd, SW_HIDE); } catch { }
         }
 
+        /// <summary>菜单窗口子类化：吃掉 WS_THICKFRAME 的边框视觉（保留 DWM 圆角与阴影）。</summary>
+        private IntPtr MenuWndProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam, uint uIdSubclass, uint dwRefData)
+        {
+            const uint WM_NCCALCSIZE = 0x0083;
+            if (msg == WM_NCCALCSIZE && wParam != IntPtr.Zero)
+                return IntPtr.Zero; // 客户区占满整个窗口 = 无边框视觉
+            return DefSubclassProc(hWnd, msg, wParam, lParam);
+        }
+
         public void HideToTray()
         {
             if (_windowHandle != IntPtr.Zero)
@@ -414,6 +491,12 @@ namespace FishPaper
 
             RemoveIcon();
             HideMenu();
+
+            if (_menuSubclassProc != null && _menuHwnd != IntPtr.Zero)
+            {
+                try { RemoveWindowSubclass(_menuHwnd, _menuSubclassProc, SUBCLASS_ID_MENU); } catch { }
+                _menuSubclassProc = null;
+            }
 
             try { _menuWindow?.Close(); } catch { }
             _menuWindow = null;
@@ -544,8 +627,16 @@ namespace FishPaper
         [DllImport("user32.dll")]
         private static extern bool IsWindowVisible(IntPtr hWnd);
 
+        [DllImport("gdi32.dll")]
+        private static extern IntPtr CreateRoundRectRgn(int x1, int y1, int x2, int y2, int cx, int cy);
+
+        [DllImport("user32.dll")]
+        private static extern int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, bool bRedraw);
+
         private const int GWL_EXSTYLE = -20;
         private const int WS_EX_TOOLWINDOW = 0x00000080;
+        private const int GWL_STYLE = -16;
+        private const int WS_THICKFRAME = 0x00040000;
 
         [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
         private static extern int GetWindowLong(IntPtr hWnd, int nIndex);

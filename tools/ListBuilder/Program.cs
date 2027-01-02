@@ -34,7 +34,8 @@ internal static class Program
             var mdPath = Path.GetFullPath(args[0]);
             var refPath = Path.GetFullPath(args[1]);
             var outDir = Path.GetFullPath(args[2]);
-            var cutoff = DateTime.Today.AddDays(-1);
+            // 默认截止到今天（CI 每日跑时当天新壁纸也能收进来）；可用 --date 覆盖
+            var cutoff = DateTime.Today;
             for (int i = 3; i < args.Length - 1; i++)
             {
                 if (args[i] == "--date" && DateTime.TryParse(args[i + 1], out var d)) cutoff = d;
@@ -51,6 +52,16 @@ internal static class Program
                 rsa = RSA.Create();
                 rsa.FromXmlString(File.ReadAllText(privKeyPath));
                 Console.WriteLine($"Loaded signing key: {privKeyPath}");
+                // --pub <path>：由私钥导出公钥（CI 环境只有私钥 secret 时用于本地校验闭环）
+                for (int i = 3; i < args.Length - 1; i++)
+                {
+                    if (args[i] == "--pub" && !string.IsNullOrWhiteSpace(args[i + 1]))
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(args[i + 1]))!);
+                        File.WriteAllText(args[i + 1], rsa.ToXmlString(false));
+                        Console.WriteLine($"Exported public key: {args[i + 1]}");
+                    }
+                }
             }
             else
             {

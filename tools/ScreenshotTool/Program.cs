@@ -168,6 +168,21 @@ foreach (var action in actions)
         else Console.WriteLine($"  no button named '{name}'");
         Thread.Sleep(waitMs);
     }
+    else if (action.StartsWith("crop:"))
+    {
+        // crop:x,y,w,h:file —— 从最近一次全屏截图（tray-*.png）裁剪放大，便于检查圆角/材质细节
+        var parts = action[5..].Split(':');
+        var c = parts[0].Split(',');
+        var src = Directory.GetFiles(outDir, "tray-*.png").OrderBy(File.GetLastWriteTime).LastOrDefault();
+        if (src == null) { Console.WriteLine("no tray-*.png to crop"); continue; }
+        using var full = new Bitmap(src);
+        var r = new Rectangle(int.Parse(c[0]), int.Parse(c[1]), int.Parse(c[2]), int.Parse(c[3]));
+        using var cropped = full.Clone(r, full.PixelFormat);
+        var zoomed = new Bitmap(cropped, new Size(cropped.Width * 2, cropped.Height * 2));
+        zoomed.Save(Path.Combine(outDir, parts[1] + ".png"), ImageFormat.Png);
+        zoomed.Dispose();
+        Console.WriteLine($"  crop -> {parts[1]}.png");
+    }
     else if (action.StartsWith("shot:"))
     {
         Shot(action[5..]);

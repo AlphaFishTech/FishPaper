@@ -18,12 +18,12 @@
                        Margin="0,0,0,16" />
 
             <!-- ============ 常规 ============ -->
-            <settings:SettingsExpander x:Name="ExpGeneral" Header="常规" Description="自启动与窗口关闭行为" Expanded="Expander_Expanded">
+            <settings:SettingsExpander x:Name="ExpGeneral" Header="常规" Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE713;" />
                 </settings:SettingsExpander.HeaderIcon>
                 <settings:SettingsExpander.Items>
-                    <settings:SettingsCard Header="开机自启" Description="开机时自动启动本软件">
+                    <settings:SettingsCard Header="开机自启">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE7B8;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -37,7 +37,7 @@
                         <ToggleSwitch x:Name="DailyWallpaperCheck" OnContent="" OffContent=""
                                       Toggled="DailyWallpaperCheck_Toggled" Margin="0,-4,0,-4" />
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="关闭行为" Description="选择关闭窗口时的行为">
+                    <settings:SettingsCard Header="关闭行为">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8AB;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -51,12 +51,12 @@
             </settings:SettingsExpander>
 
             <!-- ============ 外观 ============ -->
-            <settings:SettingsExpander x:Name="ExpAppearance" Header="外观" Description="主题、强调色与窗口背景" Expanded="Expander_Expanded">
+            <settings:SettingsExpander x:Name="ExpAppearance" Header="外观" Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE790;" />
                 </settings:SettingsExpander.HeaderIcon>
                 <settings:SettingsExpander.Items>
-                    <settings:SettingsCard Header="主题模式" Description="选择应用主题">
+                    <settings:SettingsCard Header="主题模式">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE793;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -67,7 +67,7 @@
                             <ComboBoxItem x:Uid="ThemeDark" Tag="Dark" />
                         </ComboBox>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="颜色主题" Description="选择应用强调色，即时生效">
+                    <settings:SettingsCard Header="颜色主题" Description="即时生效">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE790;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -81,7 +81,7 @@
                             <ComboBoxItem x:Uid="ColorPink" Tag="Pink" />
                         </ComboBox>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="背景材质" Description="选择窗口背景效果（关闭即无）">
+                    <settings:SettingsCard Header="背景材质">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE7F4;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -107,12 +107,12 @@
             </settings:SettingsExpander>
 
             <!-- ============ 下载 ============ -->
-            <settings:SettingsExpander x:Name="ExpDownload" Header="下载" Description="线程数与数据源" Expanded="Expander_Expanded">
+            <settings:SettingsExpander x:Name="ExpDownload" Header="下载" Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE896;" />
                 </settings:SettingsExpander.HeaderIcon>
                 <settings:SettingsExpander.Items>
-                    <settings:SettingsCard Header="下载线程数" Description="同时下载的壁纸数量（1-32）">
+                    <settings:SettingsCard Header="下载线程数" Description="1-32">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8C8;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -128,7 +128,7 @@
                             <ComboBoxItem Content="官网源（不推荐，备用）" Tag="official" />
                         </ComboBox>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="默认列表来源" Description="选择默认壁纸列表">
+                    <settings:SettingsCard Header="默认列表来源">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8FD;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -158,19 +158,19 @@
                        Margin="56,0,0,4" />
 
             <!-- ============ 更新 ============ -->
-            <settings:SettingsExpander x:Name="ExpUpdate" Header="更新" Description="壁纸列表自动更新" Expanded="Expander_Expanded">
+            <settings:SettingsExpander x:Name="ExpUpdate" Header="更新" Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE895;" />
                 </settings:SettingsExpander.HeaderIcon>
                 <settings:SettingsExpander.Items>
-                    <settings:SettingsCard Header="自动更新列表" Description="每日从远程源拉取最新壁纸列表">
+                    <settings:SettingsCard Header="自动更新列表">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8FB;" />
                         </settings:SettingsCard.HeaderIcon>
                         <ToggleSwitch x:Name="AutoUpdateListCheck" IsOn="True" OnContent="" OffContent="" Toggled="AutoUpdateListCheck_Toggled"
                                       Margin="0,-4,0,-4" />
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="立即检查更新" Description="手动拉取一次远程壁纸列表">
+                    <settings:SettingsCard Header="立即检查更新">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8C9;" />
                         </settings:SettingsCard.HeaderIcon>

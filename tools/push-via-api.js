@@ -20,12 +20,26 @@ function gh(endpoint, opts = {}) {
     else if (k === "--jq") args.push("--jq", v);
     else args.push("-f", `${k}=${v}`);
   }
-  try {
-    return execSync(`gh ${args.map(a => `"${a}"`).join(" ")}`, { maxBuffer: 64 * 1024 * 1024 }).toString();
-  } catch (e) {
-    const detail = (e.stderr && e.stderr.toString()) || e.message;
-    throw new Error(`gh api ${endpoint} failed: ${detail.slice(0, 500)}`);
+  const cmd = `gh ${args.map(a => `"${a}"`).join(" ")}`;
+  // 代理链路不稳：最多重试 4 次（1s/3s/6s 退避）
+  let lastErr = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt > 0) {
+      const backoff = [1000, 3000, 6000][attempt - 1];
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, backoff);
+      process.stdout.write("r");
+    }
+    try {
+      return execSync(cmd, { maxBuffer: 64 * 1024 * 1024 }).toString();
+    } catch (e) {
+      lastErr = e;
+      const detail = (e.stderr && e.stderr.toString()) || e.message || "";
+      // 422 等确定性错误不重试
+      if (detail.includes("422")) break;
+    }
   }
+  const detail = (lastErr && lastErr.stderr && lastErr.stderr.toString()) || (lastErr && lastErr.message) || "";
+  throw new Error(`gh api ${endpoint} failed: ${detail.slice(0, 500)}`);
 }
 
 // normalize git-bash style paths (/k/...) for Windows node

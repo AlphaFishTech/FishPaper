@@ -77,7 +77,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- 预览（今日必应壁纸）：显示器造型，屏幕比例跟随用户主显示器实际比例 -->
-                    <StackPanel x:Name="PreviewPanel" Grid.Column="0" Grid.Row="0" VerticalAlignment="Top"
+                    <StackPanel x:Name="PreviewPanel" Grid.Column="0" Grid.Row="0" VerticalAlignment="Center"
                                 HorizontalAlignment="Center" Spacing="0">
                         <Border x:Name="MonitorFrame"
                                 CornerRadius="12"
@@ -101,20 +101,12 @@
                             <Border Width="46" Height="16" Background="#FF222226" CornerRadius="0,0,3,3" />
                             <Border Width="150" Height="10" Background="#FF2E2E33" CornerRadius="3,3,8,8" />
                         </StackPanel>
-
-                        <!-- 快速操作：填充左列空白 -->
-                        <settings:SettingsCard Header="系统壁纸设置" Description="打开 Windows 个性化设置" Margin="0,24,0,0">
-                            <settings:SettingsCard.HeaderIcon>
-                                <FontIcon Glyph="&#xE7F4;" />
-                            </settings:SettingsCard.HeaderIcon>
-                            <Button Content="打开" Padding="14,6" CornerRadius="8" Click="OpenWindowsPersonalization_Click" />
-                        </settings:SettingsCard>
                     </StackPanel>
 
                     <!-- 设置面板 -->
                     <StackPanel x:Name="SettingsPanel" Grid.Column="1" Grid.Row="0" Spacing="4">
 
-                        <settings:SettingsCard Header="播放模式" Description="今日壁纸或幻灯片放映">
+                        <settings:SettingsCard Header="播放模式">
                             <settings:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xE8B2;" />
                             </settings:SettingsCard.HeaderIcon>
@@ -125,7 +117,7 @@
                             </ComboBox>
                         </settings:SettingsCard>
 
-                        <settings:SettingsCard Header="填充方式" Description="壁纸铺展方式">
+                        <settings:SettingsCard Header="填充方式">
                             <settings:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xE8A9;" />
                             </settings:SettingsCard.HeaderIcon>
@@ -153,21 +145,21 @@
                             </ComboBox>
                         </settings:SettingsCard>
 
-                        <settings:SettingsCard Header="随机播放" Description="幻灯片乱序轮播">
+                        <settings:SettingsCard Header="随机播放">
                             <settings:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xE8B2;" />
                             </settings:SettingsCard.HeaderIcon>
                             <ToggleSwitch x:Name="ShuffleCheck" OnContent="" OffContent="" Margin="0,-4,0,-4" />
                         </settings:SettingsCard>
 
-                        <settings:SettingsCard Header="锁屏壁纸" Description="同时设置为锁屏壁纸">
+                        <settings:SettingsCard Header="锁屏壁纸">
                             <settings:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xE8B9;" />
                             </settings:SettingsCard.HeaderIcon>
                             <ToggleSwitch x:Name="LockScreenCheck" OnContent="" OffContent="" Margin="0,-4,0,-4" />
                         </settings:SettingsCard>
 
-                        <settings:SettingsCard Header="一键设置" Description="应用以上全部设置">
+                        <settings:SettingsCard Header="一键设置">
                             <settings:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xE74E;" />
                             </settings:SettingsCard.HeaderIcon>

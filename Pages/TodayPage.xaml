@@ -100,15 +100,12 @@
                 </Grid>
             </Grid>
 
-            <!-- 信息卡片：标题 / 版权（对应设计稿 wallpaper info card） -->
+            <!-- 信息卡片：标题 / 版权 -->
             <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"
                     CornerRadius="8" Padding="20">
-                <StackPanel Spacing="6">
-                    <TextBlock Text="壁纸信息" Style="{StaticResource MutedText}" />
-                    <TextBlock x:Name="ImageTitle" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
-                               Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
-                </StackPanel>
+                <TextBlock x:Name="ImageTitle" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
+                           Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
             </Border>
 
         </StackPanel>
