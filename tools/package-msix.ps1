@@ -66,7 +66,7 @@ New-Item -ItemType Directory -Force -Path $bundleDir | Out-Null
 Remove-Item "$bundleDir\*" -Force -ErrorAction SilentlyContinue
 Copy-Item $msixPath $bundleDir -Force
 $mapping = Join-Path $bundleDir "mapping.txt"
-Set-Content -Path $mapping -Value "[Files]`r`n`"$msixPath`" `"$version`_$arch.msix`"" -Encoding Ascii
+Set-Content -Path $mapping -Value "[Files]`r`n`"$msixPath`" `"FishPaper_${version}_${arch}.msix`"" -Encoding Ascii
 $uploadPath = Join-Path $repoRoot "dist\FishPaper_${version}_${arch}.msixupload"
 & $makeappx.FullName bundle /o /f $mapping /p $uploadPath
 if ($LASTEXITCODE -ne 0) { throw "makeappx bundle (msixupload) failed" }

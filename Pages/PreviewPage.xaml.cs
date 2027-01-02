@@ -92,15 +92,7 @@ namespace FishPaper.Pages
             {
                 PreviewGridView.ItemsSource = null;
                 PreviewGridView.ItemsSource = AppData.FilteredWallpapers;
-                var fmt = Strings.GetString("PreviewCountFormat");
-                PreviewCountText.Text = string.Format(fmt, AppData.FilteredWallpapers.Count);
-                try
-                {
-                    System.IO.File.AppendAllText(
-                        System.IO.Path.Combine(AppContext.BaseDirectory, "error.log"),
-                        $"{DateTime.Now:HH:mm:ss.fff} [Loc] PreviewCountFormat='{fmt}' culture={Strings.Culture?.Name ?? "null"}\n");
-                }
-                catch { }
+                PreviewCountText.Text = string.Format(Strings.GetString("PreviewCountFormat"), AppData.FilteredWallpapers.Count);
             }
             catch { }
         }
