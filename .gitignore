@@ -34,3 +34,6 @@ BundleArtifacts/
 .uploads/
 tools/keys/
 .workbuddy/
+
+dist/
+msix-layout/
