@@ -13,21 +13,21 @@
         <StackPanel MaxWidth="1000" HorizontalAlignment="Stretch" Spacing="4" Padding="28,20,28,32">
 
             <!-- 页面标题 -->
-            <TextBlock Text="关于" FontSize="28" FontWeight="SemiBold"
+            <TextBlock x:Uid="AboutPageTitle" FontSize="28" FontWeight="SemiBold"
                        Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}"
                        Margin="0,0,0,16" />
 
             <!-- 本软件 -->
-            <settings:SettingsCard Header="FishPaper" Description="每日 Bing 壁纸下载与设置工具 · GPL-3.0">
+            <settings:SettingsCard x:Uid="CardApp">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE946;" />
                 </settings:SettingsCard.HeaderIcon>
-                <TextBlock Text="版本 2.0" FontSize="13"
+                <TextBlock x:Uid="AboutVersion" FontSize="13"
                            Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
             </settings:SettingsCard>
 
             <!-- 作者 -->
-            <settings:SettingsCard Header="世一史蒂夫" Description="开发者 / Designer"
+            <settings:SettingsCard Header="世一史蒂夫" x:Uid="CardAuthorRole"
                                    IsClickEnabled="True" Click="OpenCardLink_Click" Tag="https://github.com/WorldNo1Steve">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE77B;" />
@@ -38,7 +38,7 @@
             </settings:SettingsCard>
 
             <!-- 链接：整卡可点（快捷方式样式：方框向外小箭头） -->
-            <settings:SettingsCard Header="AlphaFishTech" Description="工作室 GitHub 主页"
+            <settings:SettingsCard Header="AlphaFishTech" x:Uid="CardStudio"
                                    IsClickEnabled="True" Click="OpenCardLink_Click" Tag="https://github.com/AlphaFishTech">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE71B;" />
@@ -47,7 +47,7 @@
                     <FontIcon Glyph="&#xE8A7;" FontSize="14" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
                 </settings:SettingsCard.ActionIcon>
             </settings:SettingsCard>
-            <settings:SettingsCard Header="FishPaper" Description="项目开源仓库"
+            <settings:SettingsCard Header="FishPaper" x:Uid="CardRepo"
                                    IsClickEnabled="True" Click="OpenCardLink_Click" Tag="https://github.com/AlphaFishTech/FishPaper">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8DA;" />
@@ -58,12 +58,12 @@
             </settings:SettingsCard>
 
             <!-- 开源引用：整卡可点，与设置页一致的快捷方式箭头 -->
-            <settings:SettingsExpander Header="开源引用">
+            <settings:SettingsExpander x:Uid="ExpOpenSource">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE943;" />
                 </settings:SettingsExpander.HeaderIcon>
                 <settings:SettingsExpander.Items>
-                    <settings:SettingsCard Header="Microsoft.WindowsAppSDK" Description="WinUI 3 应用框架"
+                    <settings:SettingsCard Header="Microsoft.WindowsAppSDK" x:Uid="RefWinAppSDK"
                                            IsClickEnabled="True" Click="OpenCardLink_Click" Tag="https://github.com/microsoft/WindowsAppSDK">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE7F4;" />
@@ -72,7 +72,7 @@
                             <FontIcon Glyph="&#xE8A7;" FontSize="14" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
                         </settings:SettingsCard.ActionIcon>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="CommunityToolkit.WinUI" Description="SettingsCard 等 Fluent 控件"
+                    <settings:SettingsCard Header="CommunityToolkit.WinUI" x:Uid="RefToolkit"
                                            IsClickEnabled="True" Click="OpenCardLink_Click" Tag="https://github.com/CommunityToolkit/Windows">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE716;" />
@@ -81,7 +81,7 @@
                             <FontIcon Glyph="&#xE8A7;" FontSize="14" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
                         </settings:SettingsCard.ActionIcon>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="Microsoft.Windows.SDK.BuildTools" Description="打包与签名工具"
+                    <settings:SettingsCard Header="Microsoft.Windows.SDK.BuildTools" x:Uid="RefBuildTools"
                                            IsClickEnabled="True" Click="OpenCardLink_Click" Tag="https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE719;" />
@@ -94,12 +94,12 @@
             </settings:SettingsExpander>
 
             <!-- 工具引用 -->
-            <settings:SettingsExpander Header="工具引用">
+            <settings:SettingsExpander x:Uid="ExpTools">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE90F;" />
                 </settings:SettingsExpander.HeaderIcon>
                 <settings:SettingsExpander.Items>
-                    <settings:SettingsCard Header="Visual Studio" Description="开发环境"
+                    <settings:SettingsCard Header="Visual Studio" x:Uid="RefVS"
                                            IsClickEnabled="True" Click="OpenCardLink_Click" Tag="https://visualstudio.microsoft.com/zh-hans/vs/">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE70F;" />
@@ -108,7 +108,7 @@
                             <FontIcon Glyph="&#xE8A7;" FontSize="14" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
                         </settings:SettingsCard.ActionIcon>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header=".NET 8" Description="运行时与 SDK"
+                    <settings:SettingsCard Header=".NET 8" x:Uid="RefNet"
                                            IsClickEnabled="True" Click="OpenCardLink_Click" Tag="https://dotnet.microsoft.com/download/dotnet/8.0">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE943;" />
@@ -117,7 +117,7 @@
                             <FontIcon Glyph="&#xE8A7;" FontSize="14" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
                         </settings:SettingsCard.ActionIcon>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="FlaUI" Description="UI 自动化验证工具"
+                    <settings:SettingsCard Header="FlaUI" x:Uid="RefFlaUI"
                                            IsClickEnabled="True" Click="OpenCardLink_Click" Tag="https://github.com/FlaUI/FlaUI">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE770;" />
@@ -130,7 +130,7 @@
             </settings:SettingsExpander>
 
             <!-- 反馈 -->
-            <settings:SettingsCard Header="报告问题" Description="在 GitHub Issues 中提交问题"
+            <settings:SettingsCard Header="报告问题" x:Uid="CardReport"
                                    IsClickEnabled="True" Click="OpenCardLink_Click" Tag="https://github.com/AlphaFishTech/FishPaper/issues">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE7BA;" />

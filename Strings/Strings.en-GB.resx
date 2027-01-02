@@ -88,7 +88,7 @@
   <data name="WallpaperApplyFailed" xml:space="preserve"><value>Failed to set, please check the log</value></data>
 
   <data name="AboutTitle" xml:space="preserve"><value>About</value></data>
-  <data name="AboutVersion" xml:space="preserve"><value>Version</value></data>
+    <data name="AboutVersion.Text" xml:space="preserve"><value>Version</value></data>
   <data name="AboutDescription" xml:space="preserve"><value>Bing daily wallpaper downloader and manager</value></data>
   <data name="AboutLinks" xml:space="preserve"><value>Friendly links</value></data>
   <data name="AboutMotto" xml:space="preserve"><value>Daily motto</value></data>
@@ -148,4 +148,95 @@
   <data name="TransparentBackgroundChk.Header" xml:space="preserve"><value>Transparent background</value></data>
   <data name="TransparentBackgroundChk.OffContent" xml:space="preserve"><value>Off</value></data>
   <data name="TransparentBackgroundChk.OnContent" xml:space="preserve"><value>On</value></data>
+    <data name="TodayPageTitle.Text" xml:space="preserve"><value>Today's wallpaper</value></data>
+    <data name="LoadingPlaceholder.Text" xml:space="preserve"><value>Loading today's wallpaper...</value></data>
+  <data name="PreviewCountFormat" xml:space="preserve"><value>{0} items</value></data>
+    <data name="TagAll.Content" xml:space="preserve"><value>All</value></data>
+    <data name="ExpAdapter.Header" xml:space="preserve"><value>Screen fit</value></data>
+    <data name="CardOrientation.Header" xml:space="preserve"><value>Orientation</value></data>
+    <data name="OrientationLandscape.Content" xml:space="preserve"><value>Landscape</value></data>
+    <data name="OrientationPortrait.Content" xml:space="preserve"><value>Portrait</value></data>
+    <data name="CardAspect.Header" xml:space="preserve"><value>Aspect ratio</value></data>
+    <data name="CardResolution.Header" xml:space="preserve"><value>Resolution</value></data>
+    <data name="ExpHistory.Header" xml:space="preserve"><value>Download history</value></data>
+    <data name="CardDate.Header" xml:space="preserve"><value>Date</value></data>
+    <data name="CardNaming.Header" xml:space="preserve"><value>Naming rule</value></data>
+    <data name="NamingOriginal.Content" xml:space="preserve"><value>Keep original name</value></data>
+    <data name="NamingDate.Content" xml:space="preserve"><value>Image date</value></data>
+    <data name="NamingIndex.Content" xml:space="preserve"><value>Numeric index</value></data>
+    <data name="CardFolder.Header" xml:space="preserve"><value>Download folder</value></data>
+    <data name="CardFolder.Description" xml:space="preserve"><value>Press Enter to apply</value></data>
+    <data name="CardStartDownload.Header" xml:space="preserve"><value>Start download</value></data>
+    <data name="DownloadStatus.Text" xml:space="preserve"><value>Download status</value></data>
+    <data name="CardPlayback.Header" xml:space="preserve"><value>Playback mode</value></data>
+    <data name="PlaybackToday.Content" xml:space="preserve"><value>Bing daily</value></data>
+    <data name="PlaybackSlideshow.Content" xml:space="preserve"><value>Slideshow</value></data>
+    <data name="CardFill.Header" xml:space="preserve"><value>Fill mode</value></data>
+    <data name="CardInterval.Header" xml:space="preserve"><value>Change interval</value></data>
+    <data name="CardInterval.Description" xml:space="preserve"><value>Slideshow only; synced with Windows</value></data>
+    <data name="CardShuffle.Header" xml:space="preserve"><value>Shuffle</value></data>
+    <data name="CardLockScreen.Header" xml:space="preserve"><value>Lock screen</value></data>
+    <data name="CardApply.Header" xml:space="preserve"><value>Apply</value></data>
+    <data name="PreviewPlaceholder.Text" xml:space="preserve"><value>Wallpaper preview</value></data>
+    <data name="ExpGeneral.Header" xml:space="preserve"><value>General</value></data>
+    <data name="CardAutoStart.Header" xml:space="preserve"><value>Start with Windows</value></data>
+    <data name="CardDaily.Header" xml:space="preserve"><value>Daily wallpaper</value></data>
+    <data name="CardDaily.Description" xml:space="preserve"><value>Automatically set each day's Bing wallpaper as the desktop background</value></data>
+    <data name="CardCloseBehavior.Header" xml:space="preserve"><value>When closing</value></data>
+    <data name="ExpAppearance.Header" xml:space="preserve"><value>Appearance</value></data>
+    <data name="CardThemeMode.Header" xml:space="preserve"><value>Theme mode</value></data>
+    <data name="CardColorTheme.Header" xml:space="preserve"><value>Accent colour</value></data>
+    <data name="CardColorTheme.Description" xml:space="preserve"><value>Applies immediately</value></data>
+    <data name="CardBackdrop.Header" xml:space="preserve"><value>Backdrop</value></data>
+    <data name="CardPreviewRes.Header" xml:space="preserve"><value>Preview resolution</value></data>
+    <data name="ExpDownload.Header" xml:space="preserve"><value>Download</value></data>
+    <data name="CardThreads.Header" xml:space="preserve"><value>Download threads</value></data>
+    <data name="CardListSource.Header" xml:space="preserve"><value>List source</value></data>
+    <data name="CardListSource.Description" xml:space="preserve"><value>GitHub (recommended); official site as backup</value></data>
+    <data name="ApiOfficial.Content" xml:space="preserve"><value>Official site (not recommended, backup)</value></data>
+    <data name="CardDefaultList.Header" xml:space="preserve"><value>Default list</value></data>
+    <data name="CardLanguage.Header" xml:space="preserve"><value>Display language</value></data>
+    <data name="CardLanguage.Description" xml:space="preserve"><value>Changing the display language requires a restart</value></data>
+    <data name="ExpUpdate.Header" xml:space="preserve"><value>Update</value></data>
+    <data name="CardAutoUpdate.Header" xml:space="preserve"><value>Auto-update list</value></data>
+    <data name="CardCheckUpdate.Header" xml:space="preserve"><value>Check for updates now</value></data>
+    <data name="AutoSaveHint.Text" xml:space="preserve"><value>All settings are saved automatically</value></data>
+  <data name="AboutAppDesc" xml:space="preserve"><value>Daily Bing wallpaper tool · GPL-3.0</value></data>
+    <data name="CardAuthorRole.Description" xml:space="preserve"><value>Developer / Designer</value></data>
+  <data name="CardStudioDesc" xml:space="preserve"><value>Studio GitHub home</value></data>
+  <data name="CardRepoDesc" xml:space="preserve"><value>Open-source repository</value></data>
+    <data name="ExpOpenSource.Header" xml:space="preserve"><value>Open source</value></data>
+    <data name="RefWinAppSDK.Description" xml:space="preserve"><value>WinUI 3 app framework</value></data>
+    <data name="RefToolkit.Description" xml:space="preserve"><value>Fluent controls like SettingsCard</value></data>
+    <data name="RefBuildTools.Description" xml:space="preserve"><value>Packaging &amp; signing tools</value></data>
+    <data name="ExpTools.Header" xml:space="preserve"><value>Tools</value></data>
+    <data name="RefVS.Description" xml:space="preserve"><value>Development environment</value></data>
+    <data name="RefNet.Description" xml:space="preserve"><value>Runtime &amp; SDK</value></data>
+    <data name="RefFlaUI.Description" xml:space="preserve"><value>UI automation for testing</value></data>
+    <data name="CardReport.Header" xml:space="preserve"><value>Report an issue</value></data>
+    <data name="CardReport.Description" xml:space="preserve"><value>File an issue on GitHub</value></data>
+  <data name="FirstRunTitle" xml:space="preserve"><value>Welcome to FishPaper</value></data>
+  <data name="FirstRunBody" xml:space="preserve"><value>Choose the folder where wallpapers are saved; downloads and the slideshow will use it.
+Edit the path directly, or leave it empty for the default location.
+You can change it later in Settings → Download folder.</value></data>
+  <data name="FirstRunPrimary" xml:space="preserve"><value>Use this folder</value></data>
+  <data name="FirstRunSkip" xml:space="preserve"><value>Skip</value></data>
+  <data name="LanguageDialogTitle" xml:space="preserve"><value>Language changed</value></data>
+  <data name="LanguageDialogBody" xml:space="preserve"><value>Restart now to fully apply the new language?</value></data>
+  <data name="LanguageRestartNow" xml:space="preserve"><value>Restart now</value></data>
+  <data name="LanguageRestartLater" xml:space="preserve"><value>Restart later</value></data>
+  <data name="TraySettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="TrayShowFallback" xml:space="preserve"><value>Show FishPaper</value></data>
+  <data name="TrayExitFallback" xml:space="preserve"><value>Quit FishPaper</value></data>
+  <data name="DlFetching" xml:space="preserve"><value>Fetching today's wallpaper...</value></data>
+  <data name="DlNotExist" xml:space="preserve"><value>The selected date is not within the wallpaper list range. Please choose again.</value></data>
+  <data name="DlNotFoundInList" xml:space="preserve"><value>No wallpaper found for {0} in the list.</value></data>
+  <data name="DlFailFetch" xml:space="preserve"><value>Failed to fetch today's wallpaper.</value></data>
+  <data name="DlDone" xml:space="preserve"><value>Done. {0} downloaded / {1} total.</value></data>
+  <data name="DlExists" xml:space="preserve"><value>Already exists: {0}</value></data>
+  <data name="DlSaved" xml:space="preserve"><value>Downloaded: {0}</value></data>
+  <data name="DlFailed" xml:space="preserve"><value>Download failed: {0} - {1}</value></data>
+  <data name="DlFolderMissing" xml:space="preserve"><value>Download folder does not exist: {0}</value></data>
+  <data name="DlFolderUpdated" xml:space="preserve"><value>Download folder updated: {0}</value></data>
+  <data name="DlFolderInvalid" xml:space="preserve"><value>Folder not usable: {0}</value></data>
 </root>

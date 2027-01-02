@@ -92,7 +92,7 @@ namespace FishPaper.Pages
             {
                 PreviewGridView.ItemsSource = null;
                 PreviewGridView.ItemsSource = AppData.FilteredWallpapers;
-                PreviewCountText.Text = $"共 {AppData.FilteredWallpapers.Count} 张";
+                PreviewCountText.Text = string.Format(Strings.GetString("PreviewCountFormat"), AppData.FilteredWallpapers.Count);
             }
             catch { }
         }

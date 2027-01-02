@@ -277,7 +277,7 @@ namespace FishPaper.Pages
 
                 if (!Directory.Exists(folder))
                 {
-                    DownloadStatusText.Text = "下载目录不存在: " + folder;
+                    DownloadStatusText.Text = string.Format(Strings.GetString("DlFolderMissing"), folder);
                     return;
                 }
 
@@ -298,13 +298,13 @@ namespace FishPaper.Pages
                     var selectedDate = SelectedListDate();
                     if (selectedDate == null)
                     {
-                        DownloadStatusText.Text = "所选日期不在壁纸列表范围内，请重新选择。";
+                        DownloadStatusText.Text = Strings.GetString("DlNotExist");
                         return;
                     }
                     var hit = BingApi.LoadWallpaperItems().FirstOrDefault(w => w.Date == selectedDate);
                     if (hit == null || string.IsNullOrEmpty(hit.Url))
                     {
-                        DownloadStatusText.Text = $"列表中找不到 {selectedDate} 的壁纸。";
+                        DownloadStatusText.Text = string.Format(Strings.GetString("DlNotFoundInList"), selectedDate);
                         return;
                     }
                     var url2 = BingApi.SwapResolution(hit.Url, suffix);
@@ -313,14 +313,14 @@ namespace FishPaper.Pages
                 else
                 {
                     // 今日/最近模式：走 Bing API
-                    DownloadStatusText.Text = "正在获取今日壁纸...";
+                    DownloadStatusText.Text = Strings.GetString("DlFetching");
                     var apiUrl = "https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=en-US";
                     var json = await BingApi.Http.GetStringAsync(apiUrl);
                     using var doc = System.Text.Json.JsonDocument.Parse(json);
                     var images = doc.RootElement.GetProperty("images");
                     if (images.GetArrayLength() == 0)
                     {
-                        DownloadStatusText.Text = "获取今日壁纸失败。";
+                        DownloadStatusText.Text = Strings.GetString("DlFailFetch");
                         return;
                     }
                     var urlBase = images[0].GetProperty("urlbase").GetString() ?? "";
@@ -344,7 +344,7 @@ namespace FishPaper.Pages
 
                     if (File.Exists(outPath))
                     {
-                        AppendStatus($"已存在: {fileName}");
+                        AppendStatus(string.Format(Strings.GetString("DlExists"), fileName));
                         continue;
                     }
 
@@ -356,11 +356,11 @@ namespace FishPaper.Pages
                             var data = await BingApi.Http.GetByteArrayAsync(fullUrl);
                             await File.WriteAllBytesAsync(outPath, data);
                             Interlocked.Increment(ref count);
-                            AppendStatus($"已下载: {fileName}");
+                            AppendStatus(string.Format(Strings.GetString("DlSaved"), fileName));
                         }
                         catch (Exception ex)
                         {
-                            AppendStatus($"下载失败: {fileName} - {ex.Message}");
+                            AppendStatus(string.Format(Strings.GetString("DlFailed"), fileName, ex.Message));
                         }
                         finally
                         {
@@ -370,7 +370,7 @@ namespace FishPaper.Pages
                 }
 
                 await Task.WhenAll(tasks);
-                AppendStatus($"完成，成功下载 {count} 张 / 共 {total} 张。");
+                AppendStatus(string.Format(Strings.GetString("DlDone"), count, total));
             }
             catch (Exception ex)
             {
@@ -422,12 +422,12 @@ namespace FishPaper.Pages
                     if (!Directory.Exists(newPath)) Directory.CreateDirectory(newPath);
                     AppData.WallpaperFolderPath = newPath;
                     AppData.Config["download_folder"] = newPath;
-                    DownloadStatusText.Text = "下载目录已更新：" + newPath;
+                    DownloadStatusText.Text = string.Format(Strings.GetString("DlFolderUpdated"), newPath);
                     MainWindow.Instance?.SaveConfig();
                 }
                 catch (Exception ex)
                 {
-                    DownloadStatusText.Text = "目录不可用：" + ex.Message;
+                    DownloadStatusText.Text = string.Format(Strings.GetString("DlFolderInvalid"), ex.Message);
                 }
             }
         }

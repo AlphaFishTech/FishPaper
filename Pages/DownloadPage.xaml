@@ -13,35 +13,35 @@
         <StackPanel MaxWidth="1000" HorizontalAlignment="Stretch" Spacing="4" Padding="28,20,28,32">
 
             <!-- 页面标题 -->
-            <TextBlock Text="下载壁纸" FontSize="28" FontWeight="SemiBold"
+            <TextBlock x:Uid="DownloadPageTitle" FontSize="28" FontWeight="SemiBold"
                        Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}"
                        Margin="0,0,0,16" />
 
             <!-- 屏幕适配 -->
-            <settings:SettingsExpander x:Name="ExpAdapter" Header="屏幕适配"
+            <settings:SettingsExpander x:Name="ExpAdapter" x:Uid="ExpAdapter"
                                        Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE7F4;" />
                 </settings:SettingsExpander.HeaderIcon>
                 <settings:SettingsExpander.Items>
-                    <settings:SettingsCard Header="方向">
+                    <settings:SettingsCard x:Uid="CardOrientation">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE7FA;" />
                         </settings:SettingsCard.HeaderIcon>
                         <ComboBox x:Name="OrientationCombo" Width="160" SelectedIndex="0"
                                   SelectionChanged="OrientationCombo_SelectionChanged">
-                            <ComboBoxItem Content="横屏" Tag="landscape" />
-                            <ComboBoxItem Content="竖屏" Tag="portrait" />
+                            <ComboBoxItem x:Uid="OrientationLandscape" Tag="landscape" />
+                            <ComboBoxItem x:Uid="OrientationPortrait" Tag="portrait" />
                         </ComboBox>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="宽高比">
+                    <settings:SettingsCard x:Uid="CardAspect">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE7A8;" />
                         </settings:SettingsCard.HeaderIcon>
                         <ComboBox x:Name="AspectRatioCombo" Width="160"
                                   SelectionChanged="AspectRatioCombo_SelectionChanged" />
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="分辨率">
+                    <settings:SettingsCard x:Uid="CardResolution">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE7C9;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -51,7 +51,7 @@
             </settings:SettingsExpander>
 
             <!-- 历史壁纸 -->
-            <settings:SettingsExpander x:Name="ExpHistory" Header="下载历史壁纸"
+            <settings:SettingsExpander x:Name="ExpHistory" x:Uid="ExpHistory"
                                        Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE823;" />
@@ -59,7 +59,7 @@
                 <ToggleSwitch x:Name="DownloadHistoryCheck" OnContent="" OffContent=""
                               Toggled="DownloadHistoryCheck_Toggled" Margin="0,-4,0,-4" />
                 <settings:SettingsExpander.Items>
-                    <settings:SettingsCard Header="日期">
+                    <settings:SettingsCard x:Uid="CardDate">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8D5;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -79,30 +79,30 @@
             </settings:SettingsExpander>
 
             <!-- 命名规则 -->
-            <settings:SettingsCard Header="文件命名规则">
+            <settings:SettingsCard x:Uid="CardNaming">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8AC;" />
                 </settings:SettingsCard.HeaderIcon>
                 <ComboBox x:Name="NamingCombo" Width="200" SelectedIndex="0" SelectionChanged="NamingCombo_SelectionChanged">
-                    <ComboBoxItem Content="保持原文件名" Tag="original" />
-                    <ComboBoxItem Content="图片日期" Tag="date" />
-                    <ComboBoxItem Content="数字编号" Tag="index" />
+                    <ComboBoxItem x:Uid="NamingOriginal" Tag="original" />
+                    <ComboBoxItem x:Uid="NamingDate" Tag="date" />
+                    <ComboBoxItem x:Uid="NamingIndex" Tag="index" />
                 </ComboBox>
             </settings:SettingsCard>
 
             <!-- 下载目录 -->
-            <settings:SettingsCard Header="下载目录" Description="回车确认修改">
+            <settings:SettingsCard x:Uid="CardFolder">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8B7;" />
                 </settings:SettingsCard.HeaderIcon>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBox x:Name="DownloadFolderText" Width="280" KeyDown="DownloadFolderText_KeyDown" />
-                    <Button Content="浏览" Padding="14,6" CornerRadius="8" Click="OpenFolderPicker_Click" />
+                    <Button x:Uid="BrowseBtn" Padding="14,6" CornerRadius="8" Click="OpenFolderPicker_Click" />
                 </StackPanel>
             </settings:SettingsCard>
 
             <!-- 开始下载 -->
-            <settings:SettingsCard Header="开始下载">
+            <settings:SettingsCard x:Uid="CardStartDownload">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE896;" />
                 </settings:SettingsCard.HeaderIcon>
@@ -116,7 +116,7 @@
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"
                     Margin="0,16,0,0">
                 <StackPanel Spacing="8">
-                    <TextBlock Text="下载状态" FontSize="13" FontWeight="Medium"
+                    <TextBlock x:Uid="DownloadStatus" FontSize="13" FontWeight="Medium"
                                Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
                     <ScrollViewer VerticalScrollMode="Auto" VerticalScrollBarVisibility="Auto" MaxHeight="180">
                         <TextBlock x:Name="DownloadStatusText" TextWrapping="Wrap" FontSize="12" IsTextSelectionEnabled="True"

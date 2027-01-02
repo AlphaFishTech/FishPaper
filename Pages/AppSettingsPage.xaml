@@ -13,31 +13,31 @@
         <StackPanel MaxWidth="1000" HorizontalAlignment="Stretch" Spacing="4" Padding="28,20,28,32">
 
             <!-- 页面标题 -->
-            <TextBlock Text="软件设置" FontSize="28" FontWeight="SemiBold"
+            <TextBlock x:Uid="AppSettingsPageTitle" FontSize="28" FontWeight="SemiBold"
                        Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}"
                        Margin="0,0,0,16" />
 
             <!-- ============ 常规 ============ -->
-            <settings:SettingsExpander x:Name="ExpGeneral" Header="常规" Expanded="Expander_Expanded">
+            <settings:SettingsExpander x:Name="ExpGeneral" x:Uid="ExpGeneral" Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE713;" />
                 </settings:SettingsExpander.HeaderIcon>
                 <settings:SettingsExpander.Items>
-                    <settings:SettingsCard Header="开机自启">
+                    <settings:SettingsCard x:Uid="CardAutoStart">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE7B8;" />
                         </settings:SettingsCard.HeaderIcon>
                         <ToggleSwitch x:Name="AutoStartCheck" OnContent="" OffContent=""
                                       Toggled="AutoStartCheck_Toggled" Margin="0,-4,0,-4" />
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="每日壁纸" Description="开启后每天自动将当日必应壁纸设为桌面背景">
+                    <settings:SettingsCard x:Uid="CardDaily">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8F1;" />
                         </settings:SettingsCard.HeaderIcon>
                         <ToggleSwitch x:Name="DailyWallpaperCheck" OnContent="" OffContent=""
                                       Toggled="DailyWallpaperCheck_Toggled" Margin="0,-4,0,-4" />
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="关闭行为">
+                    <settings:SettingsCard x:Uid="CardCloseBehavior">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8AB;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -51,12 +51,12 @@
             </settings:SettingsExpander>
 
             <!-- ============ 外观 ============ -->
-            <settings:SettingsExpander x:Name="ExpAppearance" Header="外观" Expanded="Expander_Expanded">
+            <settings:SettingsExpander x:Name="ExpAppearance" x:Uid="ExpAppearance" Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE790;" />
                 </settings:SettingsExpander.HeaderIcon>
                 <settings:SettingsExpander.Items>
-                    <settings:SettingsCard Header="主题模式">
+                    <settings:SettingsCard x:Uid="CardThemeMode">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE793;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -67,7 +67,7 @@
                             <ComboBoxItem x:Uid="ThemeDark" Tag="Dark" />
                         </ComboBox>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="颜色主题" Description="即时生效">
+                    <settings:SettingsCard x:Uid="CardColorTheme">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE790;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -81,7 +81,7 @@
                             <ComboBoxItem x:Uid="ColorPink" Tag="Pink" />
                         </ComboBox>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="背景材质">
+                    <settings:SettingsCard x:Uid="CardBackdrop">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE7F4;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -92,7 +92,7 @@
                             <ComboBoxItem x:Uid="BackdropNone" Tag="None" />
                         </ComboBox>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="预览分辨率" Description="今日壁纸页的默认预览清晰度">
+                    <settings:SettingsCard x:Uid="CardPreviewRes">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE7C9;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -107,28 +107,28 @@
             </settings:SettingsExpander>
 
             <!-- ============ 下载 ============ -->
-            <settings:SettingsExpander x:Name="ExpDownload" Header="下载" Expanded="Expander_Expanded">
+            <settings:SettingsExpander x:Name="ExpDownload" x:Uid="ExpDownload" Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE896;" />
                 </settings:SettingsExpander.HeaderIcon>
                 <settings:SettingsExpander.Items>
-                    <settings:SettingsCard Header="下载线程数" Description="1-32">
+                    <settings:SettingsCard x:Uid="CardThreads">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8C8;" />
                         </settings:SettingsCard.HeaderIcon>
                         <NumberBox x:Name="DownloadThreadsBox" Minimum="1" Maximum="32" Value="4" ValueChanged="DownloadThreadsBox_ValueChanged"
                                    Width="120" SpinButtonPlacementMode="Compact" />
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="列表来源" Description="壁纸列表获取渠道；GitHub 源推荐，官网源仅备用">
+                    <settings:SettingsCard x:Uid="CardListSource">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8EA;" />
                         </settings:SettingsCard.HeaderIcon>
                         <ComboBox x:Name="ApiSourceCombo" Width="220" SelectedIndex="0">
                             <ComboBoxItem x:Uid="ApiBing" Tag="github" />
-                            <ComboBoxItem Content="官网源（不推荐，备用）" Tag="official" />
+                            <ComboBoxItem x:Uid="ApiOfficial" Tag="official" />
                         </ComboBox>
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="默认列表来源">
+                    <settings:SettingsCard x:Uid="CardDefaultList">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8FD;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -140,7 +140,7 @@
             </settings:SettingsExpander>
 
             <!-- ============ 语言 ============ -->
-            <settings:SettingsCard Header="显示语言" Description="更改显示语言需重启应用">
+            <settings:SettingsCard x:Uid="CardLanguage">
                 <settings:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8C1;" />
                 </settings:SettingsCard.HeaderIcon>
@@ -158,19 +158,19 @@
                        Margin="56,0,0,4" />
 
             <!-- ============ 更新 ============ -->
-            <settings:SettingsExpander x:Name="ExpUpdate" Header="更新" Expanded="Expander_Expanded">
+            <settings:SettingsExpander x:Name="ExpUpdate" x:Uid="ExpUpdate" Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE895;" />
                 </settings:SettingsExpander.HeaderIcon>
                 <settings:SettingsExpander.Items>
-                    <settings:SettingsCard Header="自动更新列表">
+                    <settings:SettingsCard x:Uid="CardAutoUpdate">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8FB;" />
                         </settings:SettingsCard.HeaderIcon>
                         <ToggleSwitch x:Name="AutoUpdateListCheck" IsOn="True" OnContent="" OffContent="" Toggled="AutoUpdateListCheck_Toggled"
                                       Margin="0,-4,0,-4" />
                     </settings:SettingsCard>
-                    <settings:SettingsCard Header="立即检查更新">
+                    <settings:SettingsCard x:Uid="CardCheckUpdate">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8C9;" />
                         </settings:SettingsCard.HeaderIcon>
@@ -180,7 +180,7 @@
                 </settings:SettingsExpander.Items>
             </settings:SettingsExpander>
 
-            <TextBlock Text="所有设置更改后自动保存" FontSize="12"
+            <TextBlock x:Uid="AutoSaveHint" FontSize="12"
                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                        Margin="56,16,0,0" Opacity="0.7" />
 

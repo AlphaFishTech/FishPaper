@@ -196,13 +196,14 @@ namespace FishPaper.Pages
                 // 询问是否立即重启以完整应用语言
                 try
                 {
+                    string S(string k) => Strings.GetString(k);
                     var dialog = new ContentDialog
                     {
                         XamlRoot = this.XamlRoot,
-                        Title = "语言已更改",
-                        Content = "立即重启软件以完整应用新语言设置吗？",
-                        PrimaryButtonText = "立即重启",
-                        CloseButtonText = "稍后手动重启",
+                        Title = S("LanguageDialogTitle"),
+                        Content = S("LanguageDialogBody"),
+                        PrimaryButtonText = S("LanguageRestartNow"),
+                        CloseButtonText = S("LanguageRestartLater"),
                         DefaultButton = ContentDialogButton.Primary
                     };
                     var result = await dialog.ShowAsync();

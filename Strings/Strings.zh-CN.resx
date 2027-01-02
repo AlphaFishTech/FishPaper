@@ -148,4 +148,96 @@
   <data name="Motto8" xml:space="preserve"><value>海纳百川，有容乃大。</value></data>
   <data name="Motto9" xml:space="preserve"><value>天行健，君子以自强不息。</value></data>
   <data name="Motto10" xml:space="preserve"><value>静以修身，俭以养德。</value></data>
+    <data name="TodayPageTitle.Text" xml:space="preserve"><value>今日壁纸</value></data>
+    <data name="LoadingPlaceholder.Text" xml:space="preserve"><value>正在加载今日壁纸...</value></data>
+  <data name="PreviewCountFormat" xml:space="preserve"><value>共 {0} 张</value></data>
+    <data name="TagAll.Content" xml:space="preserve"><value>全部</value></data>
+    <data name="ExpAdapter.Header" xml:space="preserve"><value>屏幕适配</value></data>
+    <data name="CardOrientation.Header" xml:space="preserve"><value>方向</value></data>
+    <data name="OrientationLandscape.Content" xml:space="preserve"><value>横屏</value></data>
+    <data name="OrientationPortrait.Content" xml:space="preserve"><value>竖屏</value></data>
+    <data name="CardAspect.Header" xml:space="preserve"><value>宽高比</value></data>
+    <data name="CardResolution.Header" xml:space="preserve"><value>分辨率</value></data>
+    <data name="ExpHistory.Header" xml:space="preserve"><value>下载历史壁纸</value></data>
+    <data name="CardDate.Header" xml:space="preserve"><value>日期</value></data>
+    <data name="CardNaming.Header" xml:space="preserve"><value>文件命名规则</value></data>
+    <data name="NamingOriginal.Content" xml:space="preserve"><value>保持原文件名</value></data>
+    <data name="NamingDate.Content" xml:space="preserve"><value>图片日期</value></data>
+    <data name="NamingIndex.Content" xml:space="preserve"><value>数字编号</value></data>
+    <data name="CardFolder.Header" xml:space="preserve"><value>下载目录</value></data>
+    <data name="CardFolder.Description" xml:space="preserve"><value>回车确认修改</value></data>
+    <data name="CardStartDownload.Header" xml:space="preserve"><value>开始下载</value></data>
+    <data name="DownloadStatus.Text" xml:space="preserve"><value>下载状态</value></data>
+    <data name="CardPlayback.Header" xml:space="preserve"><value>播放模式</value></data>
+    <data name="PlaybackToday.Content" xml:space="preserve"><value>今日壁纸</value></data>
+    <data name="PlaybackSlideshow.Content" xml:space="preserve"><value>幻灯片放映</value></data>
+    <data name="CardFill.Header" xml:space="preserve"><value>填充方式</value></data>
+    <data name="CardInterval.Header" xml:space="preserve"><value>切换时间</value></data>
+    <data name="CardInterval.Description" xml:space="preserve"><value>仅幻灯片放映模式可用，与系统设置同步</value></data>
+    <data name="CardShuffle.Header" xml:space="preserve"><value>随机播放</value></data>
+    <data name="CardLockScreen.Header" xml:space="preserve"><value>锁屏壁纸</value></data>
+    <data name="CardApply.Header" xml:space="preserve"><value>一键设置</value></data>
+    <data name="PreviewPlaceholder.Text" xml:space="preserve"><value>壁纸效果预览</value></data>
+    <data name="ExpGeneral.Header" xml:space="preserve"><value>常规</value></data>
+    <data name="CardAutoStart.Header" xml:space="preserve"><value>开机自启</value></data>
+    <data name="CardDaily.Header" xml:space="preserve"><value>每日壁纸</value></data>
+    <data name="CardDaily.Description" xml:space="preserve"><value>开启后每天自动将当日必应壁纸设为桌面背景</value></data>
+    <data name="CardCloseBehavior.Header" xml:space="preserve"><value>关闭行为</value></data>
+    <data name="ExpAppearance.Header" xml:space="preserve"><value>外观</value></data>
+    <data name="CardThemeMode.Header" xml:space="preserve"><value>主题模式</value></data>
+    <data name="CardColorTheme.Header" xml:space="preserve"><value>颜色主题</value></data>
+    <data name="CardColorTheme.Description" xml:space="preserve"><value>即时生效</value></data>
+    <data name="CardBackdrop.Header" xml:space="preserve"><value>背景材质</value></data>
+    <data name="CardPreviewRes.Header" xml:space="preserve"><value>预览分辨率</value></data>
+    <data name="ExpDownload.Header" xml:space="preserve"><value>下载</value></data>
+    <data name="CardThreads.Header" xml:space="preserve"><value>下载线程数</value></data>
+    <data name="CardListSource.Header" xml:space="preserve"><value>列表来源</value></data>
+    <data name="CardListSource.Description" xml:space="preserve"><value>GitHub 源推荐，官网源仅备用</value></data>
+    <data name="ApiOfficial.Content" xml:space="preserve"><value>官网源（不推荐，备用）</value></data>
+    <data name="CardDefaultList.Header" xml:space="preserve"><value>默认列表来源</value></data>
+    <data name="CardLanguage.Header" xml:space="preserve"><value>显示语言</value></data>
+    <data name="CardLanguage.Description" xml:space="preserve"><value>更改显示语言需重启应用</value></data>
+    <data name="ExpUpdate.Header" xml:space="preserve"><value>更新</value></data>
+    <data name="CardAutoUpdate.Header" xml:space="preserve"><value>自动更新列表</value></data>
+    <data name="CardCheckUpdate.Header" xml:space="preserve"><value>立即检查更新</value></data>
+    <data name="AutoSaveHint.Text" xml:space="preserve"><value>所有设置更改后自动保存</value></data>
+  <data name="AboutAppDesc" xml:space="preserve"><value>每日 Bing 壁纸下载与设置工具 · GPL-3.0</value></data>
+    <data name="AboutVersion.Text" xml:space="preserve"><value>版本 2.0</value></data>
+    <data name="CardAuthorRole.Description" xml:space="preserve"><value>开发者 / Designer</value></data>
+  <data name="CardStudioDesc" xml:space="preserve"><value>工作室 GitHub 主页</value></data>
+  <data name="CardRepoDesc" xml:space="preserve"><value>项目开源仓库</value></data>
+    <data name="ExpOpenSource.Header" xml:space="preserve"><value>开源引用</value></data>
+    <data name="RefWinAppSDK.Description" xml:space="preserve"><value>WinUI 3 应用框架</value></data>
+    <data name="RefToolkit.Description" xml:space="preserve"><value>SettingsCard 等 Fluent 控件</value></data>
+    <data name="RefBuildTools.Description" xml:space="preserve"><value>打包与签名工具</value></data>
+    <data name="ExpTools.Header" xml:space="preserve"><value>工具引用</value></data>
+    <data name="RefVS.Description" xml:space="preserve"><value>开发环境</value></data>
+    <data name="RefNet.Description" xml:space="preserve"><value>运行时与 SDK</value></data>
+    <data name="RefFlaUI.Description" xml:space="preserve"><value>UI 自动化验证工具</value></data>
+    <data name="CardReport.Header" xml:space="preserve"><value>报告问题</value></data>
+    <data name="CardReport.Description" xml:space="preserve"><value>在 GitHub Issues 中提交问题</value></data>
+  <data name="FirstRunTitle" xml:space="preserve"><value>欢迎使用 FishPaper</value></data>
+  <data name="FirstRunBody" xml:space="preserve"><value>选择壁纸保存目录，下载与幻灯片将使用该目录。
+可直接修改路径，留空则使用默认位置。
+后续可在「软件设置 → 下载目录」中更改。</value></data>
+  <data name="FirstRunPrimary" xml:space="preserve"><value>使用此目录</value></data>
+  <data name="FirstRunSkip" xml:space="preserve"><value>跳过</value></data>
+  <data name="LanguageDialogTitle" xml:space="preserve"><value>语言已更改</value></data>
+  <data name="LanguageDialogBody" xml:space="preserve"><value>立即重启软件以完整应用新语言设置吗？</value></data>
+  <data name="LanguageRestartNow" xml:space="preserve"><value>立即重启</value></data>
+  <data name="LanguageRestartLater" xml:space="preserve"><value>稍后手动重启</value></data>
+  <data name="TraySettings" xml:space="preserve"><value>软件设置</value></data>
+  <data name="TrayShowFallback" xml:space="preserve"><value>显示软件</value></data>
+  <data name="TrayExitFallback" xml:space="preserve"><value>关闭软件</value></data>
+  <data name="DlFetching" xml:space="preserve"><value>正在获取今日壁纸...</value></data>
+  <data name="DlNotExist" xml:space="preserve"><value>所选日期不在壁纸列表范围内，请重新选择。</value></data>
+  <data name="DlNotFoundInList" xml:space="preserve"><value>列表中找不到 {0} 的壁纸。</value></data>
+  <data name="DlFailFetch" xml:space="preserve"><value>获取今日壁纸失败。</value></data>
+  <data name="DlDone" xml:space="preserve"><value>完成，成功下载 {0} 张 / 共 {1} 张。</value></data>
+  <data name="DlExists" xml:space="preserve"><value>已存在: {0}</value></data>
+  <data name="DlSaved" xml:space="preserve"><value>已下载: {0}</value></data>
+  <data name="DlFailed" xml:space="preserve"><value>下载失败: {0} - {1}</value></data>
+  <data name="DlFolderMissing" xml:space="preserve"><value>下载目录不存在: {0}</value></data>
+  <data name="DlFolderUpdated" xml:space="preserve"><value>下载目录已更新：{0}</value></data>
+  <data name="DlFolderInvalid" xml:space="preserve"><value>目录不可用：{0}</value></data>
 </root>

@@ -62,7 +62,7 @@
             <StackPanel Padding="32,24,32,32" Spacing="24">
 
                 <!-- 页面标题 -->
-                <TextBlock Text="设置壁纸" FontSize="28" FontWeight="SemiBold"
+                <TextBlock x:Uid="SetWallpaperPageTitle" FontSize="28" FontWeight="SemiBold"
                            Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
 
                 <!-- 预览 + 设置：宽窗口左右排布，窄窗口上下排布（由 VisualState 切换） -->
@@ -90,7 +90,7 @@
                             <Border x:Name="MonitorScreen" CornerRadius="5" Background="#FF000000">
                                 <Grid>
                                     <Image x:Name="PreviewImage" Stretch="UniformToFill" Opacity="0" ImageOpened="PreviewImage_ImageOpened" />
-                                    <TextBlock x:Name="PreviewPlaceholder" Text="壁纸效果预览" FontSize="14"
+                                    <TextBlock x:Name="PreviewPlaceholder" x:Uid="PreviewPlaceholder" FontSize="14"
                                                Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Grid>
@@ -106,18 +106,18 @@
                     <!-- 设置面板 -->
                     <StackPanel x:Name="SettingsPanel" Grid.Column="1" Grid.Row="0" Spacing="4">
 
-                        <settings:SettingsCard Header="播放模式">
+                        <settings:SettingsCard x:Uid="CardPlayback">
                             <settings:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xE8B2;" />
                             </settings:SettingsCard.HeaderIcon>
                             <ComboBox x:Name="PlaybackModeCombo" Width="160" SelectedIndex="0"
                                       SelectionChanged="PlaybackMode_SelectionChanged">
-                                <ComboBoxItem Content="今日壁纸" Tag="Today" />
-                                <ComboBoxItem Content="幻灯片放映" Tag="Slideshow" />
+                                <ComboBoxItem x:Uid="PlaybackToday" Tag="Today" />
+                                <ComboBoxItem x:Uid="PlaybackSlideshow" Tag="Slideshow" />
                             </ComboBox>
                         </settings:SettingsCard>
 
-                        <settings:SettingsCard Header="填充方式">
+                        <settings:SettingsCard x:Uid="CardFill">
                             <settings:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xE8A9;" />
                             </settings:SettingsCard.HeaderIcon>
@@ -131,7 +131,7 @@
                             </ComboBox>
                         </settings:SettingsCard>
 
-                        <settings:SettingsCard Header="切换时间" Description="仅幻灯片放映模式可用，与系统设置同步">
+                        <settings:SettingsCard x:Uid="CardInterval">
                             <settings:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xEC92;" />
                             </settings:SettingsCard.HeaderIcon>
@@ -145,21 +145,21 @@
                             </ComboBox>
                         </settings:SettingsCard>
 
-                        <settings:SettingsCard Header="随机播放">
+                        <settings:SettingsCard x:Uid="CardShuffle">
                             <settings:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xE8B2;" />
                             </settings:SettingsCard.HeaderIcon>
                             <ToggleSwitch x:Name="ShuffleCheck" OnContent="" OffContent="" Margin="0,-4,0,-4" />
                         </settings:SettingsCard>
 
-                        <settings:SettingsCard Header="锁屏壁纸">
+                        <settings:SettingsCard x:Uid="CardLockScreen">
                             <settings:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xE8B9;" />
                             </settings:SettingsCard.HeaderIcon>
                             <ToggleSwitch x:Name="LockScreenCheck" OnContent="" OffContent="" Margin="0,-4,0,-4" />
                         </settings:SettingsCard>
 
-                        <settings:SettingsCard Header="一键设置">
+                        <settings:SettingsCard x:Uid="CardApply">
                             <settings:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xE74E;" />
                             </settings:SettingsCard.HeaderIcon>

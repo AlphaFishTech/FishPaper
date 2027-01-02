@@ -428,11 +428,13 @@ namespace FishPaper
         {
             try
             {
+                string S(string k) => Strings.GetString(k);
+
                 var tb = new TextBox { Text = AppData.WallpaperFolderPath, Width = 380 };
                 var panel = new StackPanel { Spacing = 12 };
                 panel.Children.Add(new TextBlock
                 {
-                    Text = "选择壁纸保存目录，下载与幻灯片将使用该目录。\n可直接修改路径，留空则使用默认位置。\n后续可在「软件设置 → 下载目录」中更改。",
+                    Text = S("FirstRunBody"),
                     TextWrapping = TextWrapping.Wrap
                 });
                 panel.Children.Add(tb);
@@ -440,10 +442,10 @@ namespace FishPaper
                 var dialog = new ContentDialog
                 {
                     XamlRoot = this.Content.XamlRoot,
-                    Title = "欢迎使用 FishPaper",
+                    Title = S("FirstRunTitle"),
                     Content = panel,
-                    PrimaryButtonText = "使用此目录",
-                    CloseButtonText = "跳过",
+                    PrimaryButtonText = S("FirstRunPrimary"),
+                    CloseButtonText = S("FirstRunSkip"),
                     DefaultButton = ContentDialogButton.Primary
                 };
                 var result = await dialog.ShowAsync();
@@ -591,6 +593,8 @@ namespace FishPaper
                     case "Dark": root.RequestedTheme = ElementTheme.Dark; break;
                     default: root.RequestedTheme = ElementTheme.Default; break;
                 }
+                // caption 按钮前景/悬停色随主题联动
+                UpdateTitleBarColors();
             }
             catch { }
         }
@@ -677,11 +681,38 @@ namespace FishPaper
             try
             {
                 var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-                // 只设 DWM 深色模式；caption 按钮颜色完全交给 WinUI/系统绘制，
-                // 任何 Button*Color 覆盖都会让系统退回 Win32 方角样式。
                 var isDarkNow = (this.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark;
                 var dark = isDarkNow ? 1 : 0;
                 NativeMethods.DwmSetWindowAttribute(hwnd, NativeMethods.DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
+
+                // GodWar 启动器同款：Tall 高标题栏 + 按钮背景透明 + 半透明 hover/pressed，
+                // Win11 系统绘制大按钮圆角悬停效果；前景色随主题联动
+                var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hwnd);
+                var appWindow = AppWindow.GetFromWindowId(windowId);
+                if (appWindow == null) return;
+                var titleBar = appWindow.TitleBar;
+                // 按钮本体效果（GodWar 启动器同款）：Tall 大按钮 + 背景透明 + 半透明 hover
+                try { titleBar.PreferredHeightOption = TitleBarHeightOption.Tall; } catch { }
+                try { titleBar.ButtonBackgroundColor = Colors.Transparent; } catch { }
+                try { titleBar.ButtonInactiveBackgroundColor = Colors.Transparent; } catch { }
+
+                var isLight = !isDarkNow;
+                var fg = isLight ? Windows.UI.Color.FromArgb(255, 24, 28, 30) : Windows.UI.Color.FromArgb(255, 243, 240, 230);
+                var inactive = isLight ? Windows.UI.Color.FromArgb(255, 102, 109, 106) : Windows.UI.Color.FromArgb(255, 140, 148, 141);
+                try { titleBar.ButtonForegroundColor = fg; } catch { }
+                try { titleBar.ButtonInactiveForegroundColor = inactive; } catch { }
+                try { titleBar.ButtonHoverForegroundColor = fg; } catch { }
+                try { titleBar.ButtonPressedForegroundColor = fg; } catch { }
+                try
+                {
+                    titleBar.ButtonHoverBackgroundColor = isLight
+                        ? Windows.UI.Color.FromArgb(24, 0, 0, 0)
+                        : Windows.UI.Color.FromArgb(30, 255, 255, 255);
+                    titleBar.ButtonPressedBackgroundColor = isLight
+                        ? Windows.UI.Color.FromArgb(40, 0, 0, 0)
+                        : Windows.UI.Color.FromArgb(18, 255, 255, 255);
+                }
+                catch { }
             }
             catch { }
         }

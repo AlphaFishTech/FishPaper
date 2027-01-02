@@ -334,17 +334,22 @@ namespace FishPaper
                 }
 
                 var panel = new StackPanel { Margin = new Thickness(0) };
-                panel.Children.Add(BuildMenuItem("\uE8A9", "显示软件", () =>
+                string S(string k)
+                {
+                    var v = Strings.GetString(k);
+                    return string.IsNullOrEmpty(v) ? k : v;
+                }
+                panel.Children.Add(BuildMenuItem("\uE8A9", S("TrayShow"), () =>
                 {
                     HideMenu();
                     ShowRequested?.Invoke(this, EventArgs.Empty);
                 }));
-                panel.Children.Add(BuildMenuItem("\uE713", "软件设置", () =>
+                panel.Children.Add(BuildMenuItem("\uE713", S("TraySettings"), () =>
                 {
                     HideMenu();
                     SettingsRequested?.Invoke(this, EventArgs.Empty);
                 }));
-                panel.Children.Add(BuildMenuItem("\uE711", "关闭软件", () =>
+                panel.Children.Add(BuildMenuItem("\uE711", S("TrayExit"), () =>
                 {
                     HideMenu();
                     ExitRequested?.Invoke(this, EventArgs.Empty);

@@ -23,7 +23,7 @@
                        Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}"
                        VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <TextBlock Text="分类：" FontSize="13" VerticalAlignment="Center"
+                <TextBlock x:Uid="TagFilterLabel" FontSize="13" VerticalAlignment="Center"
                            Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
                 <ComboBox x:Name="TagFilterCombo" Width="140" SelectionChanged="TagFilter_SelectionChanged" />
                 <TextBlock x:Name="PreviewCountText" Text="" VerticalAlignment="Center" FontSize="13"
