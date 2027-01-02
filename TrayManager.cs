@@ -70,6 +70,13 @@ namespace FishPaper
             // 固定字符串注册：同一 session 内消息 ID 稳定，便于外部诊断工具投递消息
             _callbackMessage = RegisterWindowMessage("FishPaperTrayCallback");
 
+            // 用户点回主窗口时自动收起托盘菜单，避免置顶菜单残留挡住应用内容
+            try
+            {
+                _window.Activated += (_, __) => HideMenu();
+            }
+            catch { }
+
             LoadAppIcon();
 
             _subclassProc = WndProc;
@@ -463,8 +470,18 @@ namespace FishPaper
         private IntPtr MenuWndProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam, uint uIdSubclass, uint dwRefData)
         {
             const uint WM_NCCALCSIZE = 0x0083;
+            const uint WM_NCHITTEST = 0x0084;
+            const IntPtr HTCLIENT = (IntPtr)1;
+
+            // 边框视觉吃掉
             if (msg == WM_NCCALCSIZE && wParam != IntPtr.Zero)
                 return IntPtr.Zero; // 客户区占满整个窗口 = 无边框视觉
+
+            // 关键：WS_THICKFRAME 会让 DefWindowProc 在边缘 8px 返回可拉伸命中区（HTLEFT 等），
+            // 置顶菜单会因此到处出现"调窗口大小"光标 —— 菜单不可调大小，全部按客户区处理。
+            if (msg == WM_NCHITTEST)
+                return HTCLIENT;
+
             return DefSubclassProc(hWnd, msg, wParam, lParam);
         }
 
