@@ -76,16 +76,18 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- 预览（今日必应壁纸）：显示器造型，屏幕比例跟随用户实际显示器 -->
-                    <StackPanel x:Name="PreviewPanel" Grid.Column="0" Grid.Row="0" VerticalAlignment="Top" Spacing="0">
+                    <!-- 预览（今日必应壁纸）：显示器造型，屏幕比例跟随用户主显示器实际比例 -->
+                    <StackPanel x:Name="PreviewPanel" Grid.Column="0" Grid.Row="0" VerticalAlignment="Top"
+                                HorizontalAlignment="Center" Spacing="0">
                         <Border x:Name="MonitorFrame"
-                                CornerRadius="14"
+                                CornerRadius="12"
+                                Width="352"
                                 Background="#FF1B1B1F"
                                 BorderBrush="#FF38383E"
                                 BorderThickness="2"
                                 Padding="10">
                             <!-- 屏幕区：高度按用户显示器比例在代码中计算 -->
-                            <Border x:Name="MonitorScreen" CornerRadius="6" Background="#FF000000">
+                            <Border x:Name="MonitorScreen" CornerRadius="5" Background="#FF000000">
                                 <Grid>
                                     <Image x:Name="PreviewImage" Stretch="UniformToFill" Opacity="0" ImageOpened="PreviewImage_ImageOpened" />
                                     <TextBlock x:Name="PreviewPlaceholder" Text="壁纸效果预览" FontSize="14"
@@ -96,9 +98,17 @@
                         </Border>
                         <!-- 显示器底座：颈 + 底盘 -->
                         <StackPanel HorizontalAlignment="Center" Spacing="0">
-                            <Border Width="70" Height="22" Background="#FF222226" CornerRadius="0,0,3,3" />
-                            <Border Width="200" Height="12" Background="#FF2E2E33" CornerRadius="4,4,10,10" />
+                            <Border Width="46" Height="16" Background="#FF222226" CornerRadius="0,0,3,3" />
+                            <Border Width="150" Height="10" Background="#FF2E2E33" CornerRadius="3,3,8,8" />
                         </StackPanel>
+
+                        <!-- 快速操作：填充左列空白 -->
+                        <settings:SettingsCard Header="系统壁纸设置" Description="打开 Windows 个性化设置" Margin="0,24,0,0">
+                            <settings:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xE7F4;" />
+                            </settings:SettingsCard.HeaderIcon>
+                            <Button Content="打开" Padding="14,6" CornerRadius="8" Click="OpenWindowsPersonalization_Click" />
+                        </settings:SettingsCard>
                     </StackPanel>
 
                     <!-- 设置面板 -->

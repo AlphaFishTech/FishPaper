@@ -51,7 +51,7 @@
             </settings:SettingsExpander>
 
             <!-- 历史壁纸 -->
-            <settings:SettingsExpander x:Name="ExpHistory" Header="下载历史壁纸" Description="必应仅支持回溯最近 15 天"
+            <settings:SettingsExpander x:Name="ExpHistory" Header="下载历史壁纸" Description="日期范围由壁纸列表锁定，未来与缺失日期不可选"
                                        Expanded="Expander_Expanded">
                 <settings:SettingsExpander.HeaderIcon>
                     <FontIcon Glyph="&#xE823;" />
@@ -59,20 +59,20 @@
                 <ToggleSwitch x:Name="DownloadHistoryCheck" OnContent="" OffContent=""
                               Toggled="DownloadHistoryCheck_Toggled" Margin="0,-4,0,-4" />
                 <settings:SettingsExpander.Items>
-                    <settings:SettingsCard Header="日期" Description="选择要下载的历史日期">
+                    <settings:SettingsCard Header="日期" Description="仅列出壁纸列表中实际存在的日期">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8D5;" />
                         </settings:SettingsCard.HeaderIcon>
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ComboBox x:Name="YearCombo" Width="90" IsEnabled="False" SelectionChanged="DatePart_SelectionChanged" />
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <ComboBox x:Name="YearCombo" Width="82" IsEnabled="False" SelectionChanged="Year_SelectionChanged" />
                             <TextBlock Text="年" VerticalAlignment="Center" FontSize="13"
-                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="2,0,6,0" />
-                            <ComboBox x:Name="MonthCombo" Width="70" IsEnabled="False" SelectionChanged="DatePart_SelectionChanged" />
+                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="1,0,3,0" />
+                            <ComboBox x:Name="MonthCombo" Width="62" IsEnabled="False" SelectionChanged="Month_SelectionChanged" />
                             <TextBlock Text="月" VerticalAlignment="Center" FontSize="13"
-                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="2,0,6,0" />
-                            <ComboBox x:Name="DayCombo" Width="70" IsEnabled="False" SelectionChanged="DatePart_SelectionChanged" />
+                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="1,0,3,0" />
+                            <ComboBox x:Name="DayCombo" Width="62" IsEnabled="False" SelectionChanged="Day_SelectionChanged" />
                             <TextBlock Text="日" VerticalAlignment="Center" FontSize="13"
-                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="2,0,0,0" />
+                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="1,0,0,0" />
                         </StackPanel>
                     </settings:SettingsCard>
                 </settings:SettingsExpander.Items>
@@ -110,19 +110,20 @@
                         Style="{ThemeResource AccentButtonStyle}" CornerRadius="8" />
             </settings:SettingsCard>
 
-            <!-- 下载状态：纯展示，不可交互 -->
-            <TextBlock Text="下载状态" FontSize="13" FontWeight="Medium"
-                       Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}"
-                       Margin="56,16,0,8" />
-            <Border CornerRadius="8" Padding="12" MinHeight="160"
+            <!-- 下载状态：与上方卡片同宽对齐，纯展示不可交互 -->
+            <Border CornerRadius="8" Padding="16,12,16,12" MinHeight="150"
                     Background="{ThemeResource LayerFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"
-                    Margin="56,0,0,0">
-                <ScrollViewer VerticalScrollMode="Auto" VerticalScrollBarVisibility="Auto" MaxHeight="200">
-                    <TextBlock x:Name="DownloadStatusText" TextWrapping="Wrap" FontSize="12" IsTextSelectionEnabled="True"
-                               Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
-                               LineHeight="18" />
-                </ScrollViewer>
+                    Margin="0,16,0,0">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="下载状态" FontSize="13" FontWeight="Medium"
+                               Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}" />
+                    <ScrollViewer VerticalScrollMode="Auto" VerticalScrollBarVisibility="Auto" MaxHeight="180">
+                        <TextBlock x:Name="DownloadStatusText" TextWrapping="Wrap" FontSize="12" IsTextSelectionEnabled="True"
+                                   Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                                   LineHeight="18" />
+                    </ScrollViewer>
+                </StackPanel>
             </Border>
 
         </StackPanel>

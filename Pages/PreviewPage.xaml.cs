@@ -97,20 +97,22 @@ namespace FishPaper.Pages
             catch { }
         }
 
-        /// <summary>单击缩略图：弹出 720P 大图预览。</summary>
+        /// <summary>单击缩略图：弹出大图预览（分辨率跟随设置的预览清晰度，默认 720P）。</summary>
         private async void PreviewGridView_ItemClick(object sender, ItemClickEventArgs e)
         {
             try
             {
                 if (e.ClickedItem is not WallpaperItem item) return;
-                // 归档 URL 为 UHD 后缀，预览用 720P（1920x1080）
-                var previewUrl = item.Url.Replace("_UHD.jpg", "_1920x1080.jpg", StringComparison.OrdinalIgnoreCase);
+                // 列表存的是 UHD 直链，预览按设置的清晰度换分辨率段
+                var res = AppData.Config.TryGetValue("preview_resolution", out var pr) ? pr : "720";
+                var previewSuffix = res == "1080" ? "_1920x1080.jpg" : res == "UHD" ? "_UHD.jpg" : "_1280x720.jpg";
+                var previewUrl = BingApi.SwapResolution(item.Url, previewSuffix);
 
                 var img = new Microsoft.UI.Xaml.Controls.Image
                 {
                     Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(previewUrl)),
-                    MaxHeight = 540,
-                    MinWidth = 500,
+                    MaxHeight = 560,
+                    MinWidth = 560,
                     Stretch = Microsoft.UI.Xaml.Media.Stretch.Uniform
                 };
                 var dlg = new ContentDialog
@@ -136,7 +138,9 @@ namespace FishPaper.Pages
                     : null;
                 if (img != null && !string.IsNullOrEmpty(item.Url))
                 {
-                    img.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(item.Url));
+                    // 缩略图用 720P 直链（140px 格子无需 4K 原图，加载快、内存省）
+                    var thumbUrl = BingApi.SwapResolution(item.Url, "_1280x720.jpg");
+                    img.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(thumbUrl));
                 }
             }
             catch { }

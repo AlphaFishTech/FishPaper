@@ -120,18 +120,104 @@ namespace FishPaper.Pages
                 ResolutionCombo.Items.Add(new ComboBoxItem { Content = "1920x1080", Tag = "_1920x1080.jpg" });
         }
 
+        // ===== 历史日期：由壁纸列表锁定可选范围（未来/缺失日期不可选） =====
+        private Dictionary<string, HashSet<string>> _listDates = new(); // yyyy -> { MM -> { dd } }
+        private bool _loadingDates = false;
+
+        private void BuildDateIndex()
+        {
+            _listDates = new Dictionary<string, HashSet<string>>();
+            try
+            {
+                foreach (var item in BingApi.LoadWallpaperItems())
+                {
+                    if (string.IsNullOrEmpty(item.Date) || item.Date.Length != 8 && item.Date.Length != 10) continue;
+                    var d = item.Date.Replace("-", "");
+                    if (d.Length != 8) continue;
+                    var y = d[..4]; var m = d.Substring(4, 2); var day = d.Substring(6, 2);
+                    if (!_listDates.TryGetValue(y, out var months))
+                        _listDates[y] = months = new HashSet<string>();
+                    var key = $"{m}|{day}";
+                    if (!months.TryGetValue(key, out _))
+                        months.Add(key);
+                }
+            }
+            catch { }
+        }
+
         private void InitDateCombos()
         {
-            YearCombo.Items.Clear(); MonthCombo.Items.Clear(); DayCombo.Items.Clear();
-            int startYear = 2021;
-            int currentYear = DateTime.Now.Year;
-            for (int y = startYear; y <= currentYear; y++) YearCombo.Items.Add(new ComboBoxItem { Content = y.ToString() });
-            for (int m = 1; m <= 12; m++) MonthCombo.Items.Add(new ComboBoxItem { Content = m.ToString("D2") });
-            for (int d = 1; d <= 31; d++) DayCombo.Items.Add(new ComboBoxItem { Content = d.ToString("D2") });
-            var defDate = DateTime.Now.Date.AddDays(-7);
-            SelectComboByContent(YearCombo, defDate.Year.ToString());
-            SelectComboByContent(MonthCombo, defDate.Month.ToString("D2"));
-            SelectComboByContent(DayCombo, defDate.Day.ToString("D2"));
+            _loadingDates = true;
+            try
+            {
+                BuildDateIndex();
+                YearCombo.Items.Clear();
+                MonthCombo.Items.Clear();
+                DayCombo.Items.Clear();
+
+                foreach (var y in _listDates.Keys.OrderByDescending(x => x))
+                    YearCombo.Items.Add(new ComboBoxItem { Content = y });
+                if (YearCombo.Items.Count > 0) YearCombo.SelectedIndex = 0;
+                RebuildMonthOptions(selectLatest: true);
+            }
+            finally { _loadingDates = false; }
+        }
+
+        private void RebuildMonthOptions(bool selectLatest = false)
+        {
+            _loadingDates = true;
+            try
+            {
+                var y = (YearCombo.SelectedItem as ComboBoxItem)?.Content as string ?? "";
+                MonthCombo.Items.Clear();
+                if (_listDates.TryGetValue(y, out var mdKeys))
+                {
+                    foreach (var m in mdKeys.Select(k => k.Split('|')[0]).Distinct().OrderBy(x => x))
+                        MonthCombo.Items.Add(new ComboBoxItem { Content = m });
+                }
+                if (MonthCombo.Items.Count > 0)
+                    MonthCombo.SelectedIndex = selectLatest ? MonthCombo.Items.Count - 1 : 0;
+                RebuildDayOptions(selectLatest: selectLatest);
+            }
+            finally { _loadingDates = false; }
+        }
+
+        private void RebuildDayOptions(bool selectLatest = false)
+        {
+            _loadingDates = true;
+            try
+            {
+                var y = (YearCombo.SelectedItem as ComboBoxItem)?.Content as string ?? "";
+                var m = (MonthCombo.SelectedItem as ComboBoxItem)?.Content as string ?? "";
+                DayCombo.Items.Clear();
+                if (_listDates.TryGetValue(y, out var mdKeys))
+                {
+                    foreach (var d in mdKeys.Where(k => k.StartsWith(m + "|")).Select(k => k.Split('|')[1]).Distinct().OrderBy(x => x))
+                        DayCombo.Items.Add(new ComboBoxItem { Content = d });
+                }
+                if (DayCombo.Items.Count > 0)
+                    DayCombo.SelectedIndex = selectLatest ? DayCombo.Items.Count - 1 : 0;
+            }
+            finally { _loadingDates = false; }
+        }
+
+        private void Year_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        { if (!_loadingDates) RebuildMonthOptions(); }
+
+        private void Month_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        { if (!_loadingDates) RebuildDayOptions(); }
+
+        private void Day_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
+
+        /// <summary>当前选中的历史日期（yyyy-MM-dd）；列表中不存在时返回 null。</summary>
+        private string? SelectedListDate()
+        {
+            var y = (YearCombo.SelectedItem as ComboBoxItem)?.Content as string ?? "";
+            var m = (MonthCombo.SelectedItem as ComboBoxItem)?.Content as string ?? "";
+            var d = (DayCombo.SelectedItem as ComboBoxItem)?.Content as string ?? "";
+            if (y.Length != 4 || m.Length != 2 || d.Length != 2) return null;
+            if (!_listDates.TryGetValue(y, out var keys) || !keys.Contains($"{m}|{d}")) return null;
+            return $"{y}-{m}-{d}";
         }
 
         private void DownloadHistoryCheck_Toggled(object sender, RoutedEventArgs e)
@@ -142,16 +228,15 @@ namespace FishPaper.Pages
             DayCombo.IsEnabled = enabled;
         }
 
-        private void DatePart_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
-
         // ===== 命名规则 =====
-        private string MakeFileName(string urlBase, string endDate, string suffix, string rule, string folder)
+        private string MakeFileName(string directUrl, string itemDate, string suffix, string rule, string folder)
         {
             switch (rule)
             {
                 case "date":
                     // 图片日期：2026-12-31_UHD.jpg
-                    var day = ParseEndDate(endDate);
+                    var day = string.IsNullOrEmpty(itemDate) ? DateTime.Today.ToString("yyyy-MM-dd")
+                        : (itemDate.Length == 8 ? ParseEndDate(itemDate) : itemDate);
                     return $"{day}{suffix}";
                 case "index":
                     // 数字编号：扫描目录中最大编号 +1（三位数）
@@ -169,8 +254,8 @@ namespace FishPaper.Pages
                     catch { }
                     return $"{next:D3}{suffix}";
                 default:
-                    // 保持原文件名（OHR.XXX_MARKET123_UHD.jpg）
-                    return BingApi.FileNameFromUrlBase(urlBase, suffix);
+                    // 保持原文件名（OHR.XXX_MARKET123_UHD.jpg），直链 URL 自动剥离分辨率段
+                    return BingApi.FileNameFromUrl(directUrl, suffix);
             }
         }
 
@@ -204,40 +289,44 @@ namespace FishPaper.Pages
 
                 var naming = (NamingCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? "original";
 
-                // HPImageArchive 没有 date 参数，只能用 idx 回溯天数（0=今天，约 15 天内有效）
-                int idx = 0;
+                // 构建下载清单：(直链URL, 文件名)
+                var downloadItems = new List<(string Url, string FileName)>();
+
                 if (DownloadHistoryCheck.IsOn)
                 {
-                    var y = (YearCombo.SelectedItem as ComboBoxItem)?.Content as string ?? "";
-                    var m = (MonthCombo.SelectedItem as ComboBoxItem)?.Content as string ?? "";
-                    var d = (DayCombo.SelectedItem as ComboBoxItem)?.Content as string ?? "";
-                    if (int.TryParse(y, out var yy) && int.TryParse(m, out var mm) && int.TryParse(d, out var dd))
+                    // 历史模式：从壁纸列表按日期定位（列表锁定范围，未来/缺失日期不可选）
+                    var selectedDate = SelectedListDate();
+                    if (selectedDate == null)
                     {
-                        try
-                        {
-                            var selected = new DateTime(yy, mm, dd);
-                            idx = (DateTime.Today - selected.Date).Days;
-                        }
-                        catch { idx = -1; }
-                    }
-                    if (idx < 0)
-                    {
-                        DownloadStatusText.Text = "日期无效，请重新选择。";
+                        DownloadStatusText.Text = "所选日期不在壁纸列表范围内，请重新选择。";
                         return;
                     }
-                    if (idx > 14)
+                    var hit = BingApi.LoadWallpaperItems().FirstOrDefault(w => w.Date == selectedDate);
+                    if (hit == null || string.IsNullOrEmpty(hit.Url))
                     {
-                        DownloadStatusText.Text = $"所选日期超出可回溯范围（仅支持最近 15 天内的历史壁纸，当前回溯 {idx} 天）。";
+                        DownloadStatusText.Text = $"列表中找不到 {selectedDate} 的壁纸。";
                         return;
                     }
+                    var url2 = BingApi.SwapResolution(hit.Url, suffix);
+                    downloadItems.Add((url2, MakeFileName(hit.Url, selectedDate, suffix, naming, folder)));
                 }
-
-                DownloadStatusText.Text = "正在获取壁纸列表...";
-                var apiUrl = $"https://www.bing.com/HPImageArchive.aspx?format=js&idx={idx}&n=8&mkt=en-US";
-
-                var json = await BingApi.Http.GetStringAsync(apiUrl);
-                using var doc = System.Text.Json.JsonDocument.Parse(json);
-                var images = doc.RootElement.GetProperty("images");
+                else
+                {
+                    // 今日/最近模式：走 Bing API
+                    DownloadStatusText.Text = "正在获取今日壁纸...";
+                    var apiUrl = "https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=en-US";
+                    var json = await BingApi.Http.GetStringAsync(apiUrl);
+                    using var doc = System.Text.Json.JsonDocument.Parse(json);
+                    var images = doc.RootElement.GetProperty("images");
+                    if (images.GetArrayLength() == 0)
+                    {
+                        DownloadStatusText.Text = "获取今日壁纸失败。";
+                        return;
+                    }
+                    var urlBase = images[0].GetProperty("urlbase").GetString() ?? "";
+                    var end = images[0].TryGetProperty("enddate", out var ed) ? ed.GetString() ?? "" : "";
+                    downloadItems.Add((BingApi.BuildImageUrl(urlBase, suffix), MakeFileName(urlBase, end, suffix, naming, folder)));
+                }
 
                 // 并发下载数由设置页的线程数控制
                 AppData.Config.TryGetValue("download_threads", out var dtRaw);
@@ -248,13 +337,8 @@ namespace FishPaper.Pages
                 var tasks = new List<Task>();
                 using var semaphore = new SemaphoreSlim(threads);
 
-                foreach (var img in images.EnumerateArray())
+                foreach (var (fullUrl, fileName) in downloadItems)
                 {
-                    var urlBase = img.GetProperty("urlbase").GetString();
-                    var endDate = img.TryGetProperty("enddate", out var edEl) ? edEl.GetString() ?? "" : "";
-                    if (string.IsNullOrEmpty(urlBase)) continue;
-                    var fullUrl = BingApi.BuildImageUrl(urlBase, suffix);
-                    var fileName = MakeFileName(urlBase, endDate, suffix, naming, folder);
                     var outPath = Path.Combine(folder, fileName);
                     total++;
 

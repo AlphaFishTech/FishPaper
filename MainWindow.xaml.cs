@@ -91,21 +91,15 @@ namespace FishPaper
             AppDomain.CurrentDomain.UnhandledException += (s, e) => { try { LogException(e.ExceptionObject as Exception); } catch { } };
 
             // NavigationView 初始化
+            // 注意：不要在 IsPaneOpen 变化/窗口尺寸变化时改写 OpenPaneLength，
+            // 否则折叠动画期间宽度突变，看起来像没有过渡效果。
             try
             {
                 var root = this.Content as FrameworkElement;
                 var nav = root?.FindName("NavView") as NavigationView;
                 if (nav != null && root != null)
                 {
-                    root.Loaded += (_, __) =>
-                    {
-                        try { nav.IsPaneOpen = true; UpdateNavLayout(nav); } catch { }
-                    };
-                    nav.RegisterPropertyChangedCallback(NavigationView.IsPaneOpenProperty, (dep, args) =>
-                    {
-                        this.DispatcherQueue.TryEnqueue(() => { try { UpdateNavLayout(nav); } catch { } });
-                    });
-                    this.SizeChanged += (_, __) => { try { UpdateNavLayout(nav); } catch { } };
+                    root.Loaded += (_, __) => { try { nav.IsPaneOpen = true; } catch { } };
                 }
             }
             catch { }
@@ -222,6 +216,10 @@ namespace FishPaper
                         Application.Current.Exit();
                     }
                     catch { }
+                };
+                _trayManager.SettingsRequested += (s, e) =>
+                {
+                    try { ShowSettings(); } catch { }
                 };
 
                 try
@@ -341,9 +339,89 @@ namespace FishPaper
                 // 首次启动：询问壁纸存放目录
                 if (!AppData.Config.ContainsKey("first_run_done"))
                     _ = ShowFirstRunDialogAsync();
+
+                // 每日壁纸：启动即检查一次，并启动跨天定时检查
+                _ = CheckDailyWallpaperAsync();
+                StartDailyWallpaperTimer();
             }
             catch { }
         }
+
+        #region Daily Wallpaper
+
+        private DispatcherTimer? _dailyTimer;
+
+        /// <summary>每 30 分钟检查一次是否跨天（长时间挂机/托盘常驻时仍能按时换壁纸）。</summary>
+        private void StartDailyWallpaperTimer()
+        {
+            try
+            {
+                if (_dailyTimer != null) return;
+                _dailyTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(30) };
+                _dailyTimer.Tick += (_, __) => _ = CheckDailyWallpaperAsync();
+                _dailyTimer.Start();
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// 每日壁纸：开启后每天自动将当日必应壁纸设为桌面背景。
+        /// 通过 daily_last_date 保证每天只设置一次；下载到壁纸目录 Daily/ 下按日期命名。
+        /// </summary>
+        public async Task CheckDailyWallpaperAsync()
+        {
+            try
+            {
+                var enabled = AppData.Config.TryGetValue("daily_wallpaper", out var dv)
+                    && (dv.Equals("true", StringComparison.OrdinalIgnoreCase) || dv == "1");
+                if (!enabled) return;
+
+                var today = DateTime.Now.ToString("yyyy-MM-dd");
+                if (AppData.Config.TryGetValue("daily_last_date", out var last) && last == today)
+                    return;
+
+                // 今日壁纸 urlbase（失败静默跳过，下个周期重试）
+                var s = await BingApi.Http.GetStringAsync("https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=en-US");
+                using var doc = System.Text.Json.JsonDocument.Parse(s);
+                var images = doc.RootElement.GetProperty("images");
+                if (images.GetArrayLength() == 0) return;
+                var urlBase = images[0].GetProperty("urlbase").GetString();
+                if (string.IsNullOrEmpty(urlBase)) return;
+
+                var folder = Path.Combine(AppData.WallpaperFolderPath, "Daily");
+                Directory.CreateDirectory(folder);
+
+                // 优先 UHD，失败回退 1080P
+                var localPath = Path.Combine(folder, $"{today}_UHD.jpg");
+                bool ok = false;
+                try
+                {
+                    var bytes = await BingApi.Http.GetByteArrayAsync(BingApi.BuildImageUrl(urlBase, "_UHD.jpg"));
+                    await File.WriteAllBytesAsync(localPath, bytes);
+                    ok = true;
+                }
+                catch
+                {
+                    try
+                    {
+                        localPath = Path.Combine(folder, $"{today}_1920x1080.jpg");
+                        var bytes = await BingApi.Http.GetByteArrayAsync(BingApi.BuildImageUrl(urlBase, "_1920x1080.jpg"));
+                        await File.WriteAllBytesAsync(localPath, bytes);
+                        ok = true;
+                    }
+                    catch { }
+                }
+                if (!ok) return;
+
+                await App.SetDesktopWallpaperAsync(localPath);
+                AppData.Config["daily_last_date"] = today;
+                SaveConfig();
+                LogMessage($"Daily wallpaper applied: {localPath}");
+            }
+            catch { }
+        }
+
+        #endregion
 
         /// <summary>首次启动向导：询问壁纸存放目录并写入配置文件。</summary>
         private async Task ShowFirstRunDialogAsync()
@@ -455,37 +533,6 @@ namespace FishPaper
             {
                 if (contentFrame != null && contentFrame.CanGoBack)
                     contentFrame.GoBack();
-            }
-            catch { }
-        }
-
-        private void UpdateNavLayout(NavigationView nav)
-        {
-            try
-            {
-                if (nav == null) return;
-                double openW = 260;
-                try { double winW = this.Bounds.Width; if (winW > 0) openW = Math.Max(240, Math.Min(420, winW * 0.4)); } catch { }
-                try
-                {
-                    double maxText = 0;
-                    foreach (var mi in nav.MenuItems)
-                    {
-                        if (mi is NavigationViewItem nvi)
-                        {
-                            var cp = nvi.Content?.ToString() ?? string.Empty;
-                            if (!string.IsNullOrEmpty(cp))
-                            {
-                                var tb = new TextBlock { Text = cp, FontSize = 14 };
-                                tb.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                                maxText = Math.Max(maxText, tb.DesiredSize.Width);
-                            }
-                        }
-                    }
-                    if (maxText > 0) openW = Math.Max(180, Math.Min(600, Math.Ceiling(24 + maxText + 32)));
-                    nav.OpenPaneLength = openW;
-                }
-                catch { }
             }
             catch { }
         }
@@ -630,30 +677,11 @@ namespace FishPaper
             try
             {
                 var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-                // caption 按钮用系统深浅色（Win11 Fluent 渲染，避免 Win32 方角样式）
+                // 只设 DWM 深色模式；caption 按钮颜色完全交给 WinUI/系统绘制，
+                // 任何 Button*Color 覆盖都会让系统退回 Win32 方角样式。
                 var isDarkNow = (this.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark;
                 var dark = isDarkNow ? 1 : 0;
                 NativeMethods.DwmSetWindowAttribute(hwnd, NativeMethods.DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
-                var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hwnd);
-                var appWindow = AppWindow.GetFromWindowId(windowId);
-                if (appWindow != null)
-                {
-                    var titleBar = appWindow.TitleBar;
-                    // caption 按钮静止背景透明，与 Mica 融合；悬停/按下不覆盖，由系统绘制 Win11 现代圆角样式
-                    try { titleBar.ButtonBackgroundColor = Windows.UI.Color.FromArgb(0, 0, 0, 0); } catch { }
-                    try { titleBar.ButtonInactiveBackgroundColor = Windows.UI.Color.FromArgb(0, 0, 0, 0); } catch { }
-                    // caption 按钮前景色跟随主题（用根内容的 ActualTheme，比 AppTitleBar 更可靠）
-                    var isDark = (this.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark;
-                    var fgColor = isDark ? Windows.UI.Color.FromArgb(255, 255, 255, 255) : Windows.UI.Color.FromArgb(255, 0, 0, 0);
-                    try { titleBar.ButtonForegroundColor = fgColor; } catch { }
-                    try { titleBar.ButtonHoverForegroundColor = fgColor; } catch { }
-                    try { titleBar.ButtonPressedForegroundColor = fgColor; } catch { }
-                    try { titleBar.ButtonInactiveForegroundColor = Windows.UI.Color.FromArgb(120, 128, 128, 128); } catch { }
-                    try { titleBar.ForegroundColor = fgColor; } catch { }
-                    try { titleBar.BackgroundColor = Windows.UI.Color.FromArgb(0, 0, 0, 0); } catch { }
-                    try { titleBar.InactiveForegroundColor = Windows.UI.Color.FromArgb(120, 128, 128, 128); } catch { }
-                    try { titleBar.InactiveBackgroundColor = Windows.UI.Color.FromArgb(0, 0, 0, 0); } catch { }
-                }
             }
             catch { }
         }

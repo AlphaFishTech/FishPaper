@@ -12,14 +12,15 @@ namespace FishPaper.Pages
             this.InitializeComponent();
         }
 
-        private void OpenProjectGit_Click(object sender, RoutedEventArgs e)
+        /// <summary>通用整卡链接：URL 存在卡片的 Tag 上。</summary>
+        private void OpenCardLink_Click(object sender, RoutedEventArgs e)
         {
-            OpenUrl("https://github.com/AlphaFishTech/FishPaper");
-        }
-
-        private void OpenAuthorGit_Click(object sender, RoutedEventArgs e)
-        {
-            OpenUrl("https://github.com/AlphaFishTech");
+            try
+            {
+                if (sender is FrameworkElement fe && fe.Tag is string url && !string.IsNullOrEmpty(url))
+                    OpenUrl(url);
+            }
+            catch { }
         }
 
         private static void OpenUrl(string url)

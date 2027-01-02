@@ -41,7 +41,7 @@ var screen = Screen.PrimaryScreen!.Bounds;
 if (actions.Length > 0 && actions[0].StartsWith("tray:"))
 {
     var button = actions[0][5..];
-    var trayHwnd = Win32.FindWindow(null, "FishPaper");
+    var trayHwnd = hwnd; // 主窗口句柄（托盘回调挂在其 WndProc 上）
     if (trayHwnd == IntPtr.Zero) { Console.WriteLine("Window 'FishPaper' not found"); return 1; }
     var msgId = Win32.RegisterWindowMessage("FishPaperTrayCallback");
     Console.WriteLine($"Callback message id: {msgId}");
@@ -65,6 +65,10 @@ if (actions.Length > 0 && actions[0].StartsWith("tray:"))
 /// <summary>PrintWindow 离屏截取窗口（PW_RENDERFULLCONTENT 支持 DirectX 合成），不抢焦点。</summary>
 Image CaptureWindow()
 {
+    // 最小化的窗口截出来是 160x28 黑图：先无激活恢复
+    if (Win32.IsIconic(hwnd))
+        Win32.ShowWindow(hwnd, 4); // SW_SHOWNOACTIVATE
+    Thread.Sleep(400);
     Win32.GetWindowRect(hwnd, out var rect);
     int w = rect.Right - rect.Left;
     int h = rect.Bottom - rect.Top;
@@ -134,6 +138,36 @@ foreach (var action in actions)
         Thread.Sleep(waitMs);
         Shot($"page{n++}.png");
     }
+    else if (action.StartsWith("toggle:"))
+    {
+        // 在指定名称的容器内找支持 Toggle 模式的后代元素并切换（开关无文本时的可靠切换方式）
+        var host = window.FindFirstDescendant(cf => cf.ByText(action[7..]));
+        if (host == null) { Console.WriteLine($"  UIA host '{action[7..]}' not found"); continue; }
+        var toggleEl = host.FindAllDescendants()
+            .FirstOrDefault(e => { try { return e.Patterns.Toggle.IsSupported; } catch { return false; } });
+        if (toggleEl == null) { Console.WriteLine("  no toggleable descendant"); continue; }
+        try
+        {
+            toggleEl.Patterns.Toggle.Pattern.Toggle();
+            Console.WriteLine($"  toggled '{toggleEl.Name}'");
+        }
+        catch (Exception ex) { Console.WriteLine($"  toggle failed: {ex.Message}"); }
+        Thread.Sleep(waitMs);
+    }
+    else if (action.StartsWith("press:"))
+    {
+        // 按名称找真正的 Button 控件并 Invoke（避免命中同名的卡片头）
+        var name = action[6..];
+        var els = window.FindAllDescendants(cf => cf.ByName(name));
+        var btn = els.FirstOrDefault(e => { try { return e.ControlType == ControlType.Button && e.Patterns.Invoke.IsSupported; } catch { return false; } });
+        if (btn != null)
+        {
+            btn.Patterns.Invoke.Pattern.Invoke();
+            Console.WriteLine($"  pressed button '{name}'");
+        }
+        else Console.WriteLine($"  no button named '{name}'");
+        Thread.Sleep(waitMs);
+    }
     else if (action.StartsWith("shot:"))
     {
         Shot(action[5..]);
@@ -184,4 +218,7 @@ internal static class Win32
 
     [DllImport("user32.dll")]
     public static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, UIntPtr dwExtraInfo);
+
+    [DllImport("user32.dll")]
+    public static extern bool IsIconic(IntPtr hWnd);
 }

@@ -11,6 +11,8 @@ namespace FishPaper.Pages
         {
             this.InitializeComponent();
             Loaded += SetWallpaperPage_Loaded;
+            // 帧尺寸变化（VisualState 切换、窗口缩放）时重算屏幕比例
+            MonitorFrame.SizeChanged += (_, __) => ApplyMonitorRatio();
         }
 
         private void SetWallpaperPage_Loaded(object sender, RoutedEventArgs e)
@@ -77,8 +79,9 @@ namespace FishPaper.Pages
         }
 
         /// <summary>
-        /// 显示器屏幕区高度按用户主显示器实际宽高比计算：
-        /// 屏区宽度取预览列可用宽度，高度 = 宽度 ÷ (屏幕宽/屏幕高)。
+        /// 显示器屏幕区比例跟随用户主显示器实际宽高比：
+        /// 屏区宽度固定（352 - 边框/内边距），高度 = 屏区宽 ÷ (屏幕宽/屏幕高)。
+        /// 在帧尺寸变化时重算，避免列宽变化导致比例失真。
         /// </summary>
         private void ApplyMonitorRatio()
         {
@@ -86,13 +89,10 @@ namespace FishPaper.Pages
             {
                 var b = Microsoft.UI.Windowing.DisplayArea.Primary.OuterBounds;
                 if (b.Width <= 0 || b.Height <= 0 || MonitorScreen == null) return;
-                double ratio = (double)b.Width / b.Height; // 例如 1.778 (16:9)
-                // 可用宽度 = 预览列宽 - 显示器边框(2*2) - 内边距(2*10)
-                double avail = Math.Max(200, (ColPreview.Width.IsAbsolute ? ColPreview.Width.Value : 360) - 24);
-                double screenH = Math.Max(100, Math.Round(avail / ratio));
+                double ratio = (double)b.Width / b.Height; // 例如 1.778 (16:9)、1.6 (16:10)、2.37 (21:9)
+                double screenW = Math.Max(120, (MonitorFrame.ActualWidth > 0 ? MonitorFrame.ActualWidth : 352) - 24);
+                double screenH = Math.Max(80, Math.Round(screenW / ratio));
                 MonitorScreen.Height = screenH;
-                // 整机高度 = 屏区 + 上下边框内边距 + 边框线
-                MonitorFrame.Height = screenH + 24;
             }
             catch { }
         }

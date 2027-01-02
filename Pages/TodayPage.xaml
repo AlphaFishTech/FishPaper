@@ -40,17 +40,17 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- 选中指示器 -->
+                <!-- 选中指示器（与所选按钮同边界，含平滑动画） -->
                 <Border x:Name="SelIndicator"
                         Background="{ThemeResource SystemControlHighlightAccentBrush}"
                         CornerRadius="6"
-                        Height="32"
-                        Width="0"
+                        Height="34"
+                        Width="80"
                         HorizontalAlignment="Left"
-                        VerticalAlignment="Center"
+                        VerticalAlignment="Top"
                         Opacity="0">
                     <Border.RenderTransform>
-                        <TranslateTransform x:Name="SelTransform" X="0" Y="0" />
+                        <TranslateTransform x:Name="SelTransform" X="0" Y="3" />
                     </Border.RenderTransform>
                 </Border>
 

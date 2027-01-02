@@ -39,6 +39,43 @@ namespace FishPaper
         }
 
         /// <summary>
+        /// 把壁纸直链 URL 中的分辨率段替换为指定后缀。
+        /// 列表存储的是直接 URL（如 ..._UHD.jpg），换分辨率仅替换 "_UHD" / "_1920x1080" 等尾段，
+        /// 因此列表中的任何壁纸都能以任意支持的分辨率下载。
+        /// </summary>
+        public static string SwapResolution(string url, string suffix)
+        {
+            if (string.IsNullOrEmpty(url)) return url ?? string.Empty;
+            if (string.IsNullOrEmpty(suffix)) return url;
+            var rx = new System.Text.RegularExpressions.Regex(@"_(?:UHD|\d+x\d+)\.jpg$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return rx.Replace(url, suffix);
+        }
+
+        /// <summary>
+        /// 从直链 URL 生成"保持原文件名"规则的基础文件名（剥离分辨率段）。
+        /// 例：https://cn.bing.com/th?id=OHR.X_EN-US123_UHD.jpg -> OHR.X_EN-US123 + suffix
+        /// </summary>
+        public static string FileNameFromUrl(string url, string suffix)
+        {
+            string name;
+            if (string.IsNullOrEmpty(url))
+            {
+                name = "wallpaper";
+            }
+            else
+            {
+                var idIdx = url.IndexOf("id=", StringComparison.Ordinal);
+                name = idIdx >= 0 ? url[(idIdx + 3)..] : url.Split('/').Last();
+            }
+            name = System.Text.RegularExpressions.Regex.Replace(name, @"_(?:UHD|\d+x\d+)\.jpg$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            name = System.Text.RegularExpressions.Regex.Replace(name, @"\.(jpg|png|webp)$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            foreach (var c in Path.GetInvalidFileNameChars())
+                name = name.Replace(c, '_');
+            if (string.IsNullOrWhiteSpace(name)) name = "wallpaper";
+            return name + suffix;
+        }
+
+        /// <summary>
         /// 从 urlbase 生成安全的下载文件名（去除 query 字符与 Windows 非法字符）。
         /// urlbase 形如 /th?id=OHR.TreeLions_ZH-CN7162636551，取 id= 之后的部分。
         /// </summary>

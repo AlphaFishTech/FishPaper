@@ -1,12 +1,19 @@
 using System;
 using System.Runtime.InteropServices;
+using Microsoft.UI;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Windowing;
 
 namespace FishPaper
 {
     /// <summary>
-    /// 管理系统托盘图标、右键菜单（Win32 TrackPopupMenu）与窗口显示/隐藏行为。
-    /// 左键单击：显示主窗口；右键：弹出深色 Fluent 托盘菜单（显示软件 / 关闭软件）。
+    /// 管理系统托盘图标、右键菜单与窗口显示/隐藏行为。
+    /// 右键菜单为自绘 Fluent 风格（仿 SteamCommunity302）：无边框 WinUI 辅助窗口 +
+    /// DesktopAcrylic 背景 + DWM 圆角，菜单项带图标与悬停高亮，点击外部自动收起。
+    /// 左键单击：显示主窗口。
     /// </summary>
     public sealed class TrayManager : IDisposable
     {
@@ -16,16 +23,21 @@ namespace FishPaper
         private bool _disposed;
         private uint _callbackMessage;
         private IntPtr _hIcon = IntPtr.Zero;
-        private IntPtr _menuHandle = IntPtr.Zero;
+
+        // —— Fluent 托盘菜单窗口 ——
+        private Window? _menuWindow;
+        private Grid? _menuRoot;
+        private IntPtr _menuHwnd = IntPtr.Zero;
+        private bool _menuShownOnce;
+        private DispatcherTimer? _menuDismissTimer;
+        private const double MenuWidthDip = 208;
+        private const double MenuHeightDip = 132;
 
         private SUBCLASSPROC? _subclassProc;
         private const uint SUBCLASS_ID = 1001;
 
-        // 菜单项 ID
-        private const uint MenuShowId = 2001;
-        private const uint MenuExitId = 2002;
-
         public event EventHandler? ShowRequested;
+        public event EventHandler? SettingsRequested;
         public event EventHandler? ExitRequested;
 
         public TrayManager(Window window)
@@ -197,35 +209,186 @@ namespace FishPaper
         }
 
         /// <summary>
-        /// 右键托盘弹出 Win32 菜单（显示软件 / 关闭软件）。
-        /// 使用 TrackPopupMenu(TPM_RETURNCMD) —— 托盘菜单的标准实现；
-        /// 配合 SetPreferredAppMode(ForceDark) 在 Win11 上呈现深色圆角 Fluent 视觉。
+        /// 右键托盘弹出自绘 Fluent 菜单（仿 SteamCommunity302 风格）。
         /// </summary>
         private void ShowContextMenu()
         {
             try
             {
                 GetCursorPos(out var pt);
+                EnsureMenuWindow();
+                if (_menuWindow == null || _menuHwnd == IntPtr.Zero) return;
 
-                // 托盘菜单黄金规则：先 SetForegroundWindow，否则点击菜单外区域菜单不会消失
-                SetForegroundWindow(_windowHandle);
+                double scale = 1.0;
+                try { scale = GetDpiForWindow(_windowHandle) / 96.0; } catch { }
+                if (scale <= 0) scale = 1.0;
 
-                if (_menuHandle == IntPtr.Zero)
+                int wPhys = (int)Math.Round(MenuWidthDip * scale);
+                int hPhys = (int)Math.Round(MenuHeightDip * scale);
+
+                int sw = NativeMethods.GetSystemMetrics(0), sh = NativeMethods.GetSystemMetrics(1);
+                // 菜单出现在光标左上方（托盘位于屏幕底部），并限制在屏幕范围内
+                int x = Math.Min(Math.Max(pt.X - wPhys + (int)(12 * scale), 0), Math.Max(0, sw - wPhys));
+                int y = Math.Min(Math.Max(pt.Y - hPhys - (int)(4 * scale), 0), Math.Max(0, sh - hPhys));
+
+                var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_menuHwnd);
+                var appWindow = AppWindow.GetFromWindowId(windowId);
+                appWindow.Move(new Windows.Graphics.PointInt32(x, y));
+                appWindow.Resize(new Windows.Graphics.SizeInt32(wPhys, hPhys));
+
+                // 菜单主题跟随主窗口
+                if (_menuRoot != null)
                 {
-                    _menuHandle = CreatePopupMenu();
-                    AppendMenu(_menuHandle, MF_STRING, MenuShowId, "显示软件");
-                    AppendMenu(_menuHandle, MF_STRING, MenuExitId, "关闭软件");
+                    var mainRoot = _window.Content as FrameworkElement;
+                    if (mainRoot != null) _menuRoot.RequestedTheme = mainRoot.ActualTheme;
                 }
 
-                var chosen = TrackPopupMenu(_menuHandle,
-                    TPM_RIGHTBUTTON | TPM_RETURNCMD, pt.X, pt.Y, 0, _windowHandle, IntPtr.Zero);
+                if (!_menuShownOnce)
+                {
+                    _menuShownOnce = true;
+                    _menuWindow.Activate(); // 首次显示走一次激活式显示以完成内容加载
+                }
+                else
+                {
+                    ShowWindow(_menuHwnd, SW_SHOWNOACTIVATE);
+                }
 
-                if (chosen == (int)MenuShowId)
-                    ShowRequested?.Invoke(this, EventArgs.Empty);
-                else if (chosen == (int)MenuExitId)
-                    ExitRequested?.Invoke(this, EventArgs.Empty);
+                StartMenuDismissPoller();
             }
             catch { }
+        }
+
+        /// <summary>创建 Fluent 菜单窗口（懒加载）。</summary>
+        private void EnsureMenuWindow()
+        {
+            if (_menuWindow != null) return;
+            try
+            {
+                _menuWindow = new Window();
+                _menuWindow.SystemBackdrop = new DesktopAcrylicBackdrop();
+
+                var panel = new StackPanel { Margin = new Thickness(1) };
+                panel.Children.Add(BuildMenuItem("\uE8A9", "显示软件", () =>
+                {
+                    HideMenu();
+                    ShowRequested?.Invoke(this, EventArgs.Empty);
+                }));
+                panel.Children.Add(BuildMenuItem("\uE713", "软件设置", () =>
+                {
+                    HideMenu();
+                    SettingsRequested?.Invoke(this, EventArgs.Empty);
+                }));
+                panel.Children.Add(BuildMenuItem("\uE711", "关闭软件", () =>
+                {
+                    HideMenu();
+                    ExitRequested?.Invoke(this, EventArgs.Empty);
+                }));
+
+                _menuRoot = new Grid();
+                _menuRoot.Children.Add(panel);
+                _menuWindow.Content = _menuRoot;
+
+                _menuHwnd = WinRT.Interop.WindowNative.GetWindowHandle(_menuWindow);
+
+                var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_menuHwnd);
+                var appWindow = AppWindow.GetFromWindowId(windowId);
+                appWindow.IsShownInSwitchers = false;
+                // 辅助窗口不进任务栏（WS_EX_TOOLWINDOW）
+                try
+                {
+                    SetWindowLong(_menuHwnd, GWL_EXSTYLE, GetWindowLong(_menuHwnd, GWL_EXSTYLE) | WS_EX_TOOLWINDOW);
+                }
+                catch { }
+                if (appWindow.Presenter is OverlappedPresenter p)
+                {
+                    try { p.SetBorderAndTitleBar(false, false); } catch { }
+                    try { p.IsAlwaysOnTop = true; } catch { }
+                    try { p.IsMinimizable = false; } catch { }
+                    try { p.IsMaximizable = false; } catch { }
+                    try { p.IsResizable = false; } catch { }
+                }
+
+                // Win11 小圆角
+                try
+                {
+                    var pref = NativeMethods.DWMWCP_ROUNDSMALL;
+                    NativeMethods.DwmSetWindowAttribute(_menuHwnd, NativeMethods.DWMWA_WINDOW_CORNER_PREFERENCE, ref pref, sizeof(int));
+                }
+                catch { }
+            }
+            catch
+            {
+                _menuWindow = null;
+                _menuHwnd = IntPtr.Zero;
+            }
+        }
+
+        /// <summary>构建单个菜单项：图标 + 文本，悬停高亮，按下抬起触发动作。</summary>
+        private Grid BuildMenuItem(string glyph, string text, Action action)
+        {
+            var isDark = (_window.Content as FrameworkElement)?.ActualTheme != ElementTheme.Light;
+            var fg = new SolidColorBrush(isDark
+                ? Windows.UI.Color.FromArgb(0xFF, 0xFF, 0xFF, 0xFF)
+                : Windows.UI.Color.FromArgb(0xFF, 0x1B, 0x1B, 0x1B));
+            var hoverBg = new SolidColorBrush(isDark
+                ? Windows.UI.Color.FromArgb(0x2E, 0xFF, 0xFF, 0xFF)
+                : Windows.UI.Color.FromArgb(0x20, 0x00, 0x00, 0x00));
+            var normalBg = new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0));
+
+            var grid = new Grid { Height = 42, Background = normalBg };
+            var sp = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 12,
+                Margin = new Thickness(16, 0, 12, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            sp.Children.Add(new FontIcon { Glyph = glyph, FontSize = 15, Foreground = fg });
+            sp.Children.Add(new TextBlock { Text = text, FontSize = 14, Foreground = fg, VerticalAlignment = VerticalAlignment.Center });
+            grid.Children.Add(sp);
+
+            grid.PointerEntered += (_, __) => grid.Background = hoverBg;
+            grid.PointerExited += (_, __) => grid.Background = normalBg;
+            grid.PointerPressed += (s, e) => { try { grid.CapturePointer(e.Pointer); } catch { } };
+            grid.PointerReleased += (s, e) =>
+            {
+                try { grid.ReleasePointerCapture(e.Pointer); } catch { }
+                action();
+            };
+            return grid;
+        }
+
+        /// <summary>轮询点击：光标点击菜单外部时自动收起菜单。</summary>
+        private void StartMenuDismissPoller()
+        {
+            try
+            {
+                if (_menuDismissTimer == null)
+                {
+                    _menuDismissTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(90) };
+                    _menuDismissTimer.Tick += (_, __) =>
+                    {
+                        try
+                        {
+                            if (_menuWindow == null || _menuHwnd == IntPtr.Zero) { _menuDismissTimer?.Stop(); return; }
+                            GetCursorPos(out var pt);
+                            GetWindowRect(_menuHwnd, out var r);
+                            bool inside = pt.X >= r.left && pt.X < r.right && pt.Y >= r.top && pt.Y < r.bottom;
+                            bool anyDown = (GetAsyncKeyState(0x01) & 0x8000) != 0 || (GetAsyncKeyState(0x02) & 0x8000) != 0;
+                            if (!inside && anyDown) HideMenu();
+                        }
+                        catch { }
+                    };
+                }
+                _menuDismissTimer.Start();
+            }
+            catch { }
+        }
+
+        private void HideMenu()
+        {
+            try { _menuDismissTimer?.Stop(); } catch { }
+            try { if (_menuHwnd != IntPtr.Zero) ShowWindow(_menuHwnd, SW_HIDE); } catch { }
         }
 
         public void HideToTray()
@@ -250,12 +413,11 @@ namespace FishPaper
             _disposed = true;
 
             RemoveIcon();
+            HideMenu();
 
-            if (_menuHandle != IntPtr.Zero)
-            {
-                try { DestroyMenu(_menuHandle); } catch { }
-                _menuHandle = IntPtr.Zero;
-            }
+            try { _menuWindow?.Close(); } catch { }
+            _menuWindow = null;
+            _menuHwnd = IntPtr.Zero;
 
             if (_hIcon != IntPtr.Zero)
             {
@@ -317,14 +479,11 @@ namespace FishPaper
         private const int SW_HIDE = 0;
         private const int SW_SHOW = 5;
         private const int SW_RESTORE = 9;
+        private const int SW_SHOWNOACTIVATE = 4;
 
         private const int WM_LBUTTONUP = 0x0202;
         private const int WM_RBUTTONUP = 0x0205;
         private const int WM_DESTROY = 0x0002;
-
-        private const uint MF_STRING = 0x00000000;
-        private const uint TPM_RIGHTBUTTON = 0x0002;
-        private const uint TPM_RETURNCMD = 0x0100;
 
         private delegate IntPtr SUBCLASSPROC(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam, uint uIdSubclass, uint dwRefData);
 
@@ -371,16 +530,28 @@ namespace FishPaper
         private static extern bool RemoveWindowSubclass(IntPtr hWnd, SUBCLASSPROC pfnSubclass, uint uIdSubclass);
 
         [DllImport("user32.dll")]
-        private static extern IntPtr CreatePopupMenu();
-
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-        private static extern bool AppendMenu(IntPtr hMenu, uint uFlags, UIntPtr uIDNewItem, string? lpNewItem);
+        private static extern int GetDpiForWindow(IntPtr hWnd);
 
         [DllImport("user32.dll")]
-        private static extern bool DestroyMenu(IntPtr hMenu);
+        private static extern short GetAsyncKeyState(int vKey);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT { public int left, top, right, bottom; }
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
 
         [DllImport("user32.dll")]
-        private static extern int TrackPopupMenu(IntPtr hMenu, uint uFlags, int x, int y, int nReserved, IntPtr hWnd, IntPtr prcRect);
+        private static extern bool IsWindowVisible(IntPtr hWnd);
+
+        private const int GWL_EXSTYLE = -20;
+        private const int WS_EX_TOOLWINDOW = 0x00000080;
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+        private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+        [DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
+        private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
 
         #endregion
     }

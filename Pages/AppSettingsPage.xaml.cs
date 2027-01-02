@@ -26,6 +26,11 @@ namespace FishPaper.Pages
                 if (AppData.Config.TryGetValue("autostart", out var av))
                     AutoStartCheck.IsOn = av.Equals("true", StringComparison.OrdinalIgnoreCase);
 
+                // 每日壁纸
+                var dw = AppData.Config.TryGetValue("daily_wallpaper", out var dwv)
+                    ? dwv.Equals("true", StringComparison.OrdinalIgnoreCase) || dwv == "1" : false;
+                DailyWallpaperCheck.IsOn = dw;
+
                 // CloseBehavior
                 var cb = AppData.Config.TryGetValue("close_behavior", out var cbv) ? cbv : "Tray";
                 for (int i = 0; i < CloseBehaviorCombo.Items.Count; i++)
@@ -124,6 +129,19 @@ namespace FishPaper.Pages
                 SetAutoStart(AutoStartCheck.IsOn);
                 AppData.Config["autostart"] = AutoStartCheck.IsOn ? "true" : "false";
                 AutoSave();
+            }
+            catch { }
+        }
+
+        private void DailyWallpaperCheck_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_isLoading) return;
+            try
+            {
+                AppData.Config["daily_wallpaper"] = DailyWallpaperCheck.IsOn ? "true" : "false";
+                AutoSave();
+                if (DailyWallpaperCheck.IsOn)
+                    MainWindow.Instance?.CheckDailyWallpaperAsync();
             }
             catch { }
         }

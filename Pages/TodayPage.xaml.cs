@@ -166,24 +166,33 @@ namespace FishPaper.Pages
         {
             try
             {
-                double segGridWidth = Math.Max(0, SegGrid.ActualWidth);
-                double columnWidth = segGridWidth / 3.0;
-                double targetWidth = Math.Max(0, columnWidth - 12);
+                if (btn == null || btn.ActualWidth <= 0 || SegGrid.ActualWidth <= 0)
+                {
+                    if (++_indicatorRetries <= 100)
+                        DispatcherQueue.TryEnqueue(() => MoveSelToButton(btn));
+                    return;
+                }
+                _indicatorRetries = 0;
 
-                int colIndex = 2;
-                if (btn == Btn720) colIndex = 0;
-                else if (btn == Btn1080) colIndex = 1;
-
-                double targetX = columnWidth * colIndex + (columnWidth - targetWidth) / 2.0;
+                // 指示器精确覆盖所选按钮的边界（与按钮同宽同高同位置）
+                var t = btn.TransformToVisual(SegGrid).TransformPoint(new Windows.Foundation.Point(0, 0));
+                double targetWidth = btn.ActualWidth;
+                double targetHeight = btn.ActualHeight;
+                double targetX = t.X;
+                double targetY = t.Y;
 
                 if (AppData.AnimationEnabled && AppData.AnimationMs > 0)
                 {
                     AnimateSelIndicator(SelIndicator, SelTransform, SelIndicator.Width, targetWidth, SelTransform.X, targetX, (int)AppData.AnimationMs);
+                    SelIndicator.Height = targetHeight;
+                    SelTransform.Y = targetY;
                 }
                 else
                 {
                     SelIndicator.Width = targetWidth;
+                    SelIndicator.Height = targetHeight;
                     SelTransform.X = targetX;
+                    SelTransform.Y = targetY;
                     SelIndicator.Opacity = 1.0;
                 }
 
@@ -193,34 +202,25 @@ namespace FishPaper.Pages
                 {
                     if (b != null) b.Foreground = fgHigh;
                 }
-                if (colIndex == 0 && Btn720 != null) Btn720.Foreground = whiteBrush;
-                if (colIndex == 1 && Btn1080 != null) Btn1080.Foreground = whiteBrush;
-                if (colIndex == 2 && BtnUHD != null) BtnUHD.Foreground = whiteBrush;
+                if (colIndex(btn) == 0 && Btn720 != null) Btn720.Foreground = whiteBrush;
+                if (colIndex(btn) == 1 && Btn1080 != null) Btn1080.Foreground = whiteBrush;
+                if (colIndex(btn) == 2 && BtnUHD != null) BtnUHD.Foreground = whiteBrush;
             }
             catch { }
         }
 
+        private static int colIndex(Button? btn) => btn?.Name switch
+        {
+            "Btn720" => 0,
+            "Btn1080" => 1,
+            _ => 2,
+        };
+
         public void RecalcSelIndicator()
         {
-            try
-            {
-                FrameworkElement? target = BtnUHD ?? Btn1080 ?? (FrameworkElement?)Btn720;
-                if (target == null) return;
-                if (target.ActualWidth <= 0 || SegGrid.ActualWidth <= 0)
-                {
-                    // 控件尚未完成测量，延迟重试；设置重试上限，避免布局长期不就绪时无限循环
-                    if (++_indicatorRetries <= 100)
-                        DispatcherQueue.TryEnqueue(() => RecalcSelIndicator());
-                    return;
-                }
-                _indicatorRetries = 0;
-                var t = target.TransformToVisual(SegGrid).TransformPoint(new Windows.Foundation.Point(0, 0));
-                double innerWidth = target.ActualWidth;
-                SelIndicator.Width = Math.Max(0, innerWidth - 4);
-                SelTransform.X = t.X + (target.ActualWidth - SelIndicator.Width) / 2.0 - 4;
-                SelIndicator.Opacity = 1.0;
-            }
-            catch { }
+            // 与点击路径统一：直接按默认选中按钮的边界重算
+            var target = DefaultButton() ?? BtnUHD ?? Btn1080 ?? Btn720;
+            if (target != null) MoveSelToButton(target);
         }
 
         private void AnimateSelIndicator(Border sel, TranslateTransform selTrans, double fromWidth, double toWidth, double fromX, double toX, int durationMs)

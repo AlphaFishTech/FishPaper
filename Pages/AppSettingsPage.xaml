@@ -30,6 +30,13 @@
                         <ToggleSwitch x:Name="AutoStartCheck" OnContent="" OffContent=""
                                       Toggled="AutoStartCheck_Toggled" Margin="0,-4,0,-4" />
                     </settings:SettingsCard>
+                    <settings:SettingsCard Header="每日壁纸" Description="开启后每天自动将当日必应壁纸设为桌面背景">
+                        <settings:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8F1;" />
+                        </settings:SettingsCard.HeaderIcon>
+                        <ToggleSwitch x:Name="DailyWallpaperCheck" OnContent="" OffContent=""
+                                      Toggled="DailyWallpaperCheck_Toggled" Margin="0,-4,0,-4" />
+                    </settings:SettingsCard>
                     <settings:SettingsCard Header="关闭行为" Description="选择关闭窗口时的行为">
                         <settings:SettingsCard.HeaderIcon>
                             <FontIcon Glyph="&#xE8AB;" />
